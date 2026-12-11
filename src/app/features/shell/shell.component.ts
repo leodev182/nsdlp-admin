@@ -16,6 +16,7 @@ export class ShellComponent implements OnInit {
   sidebarOpen = signal(false);
 
   readonly navLinks = [
+    { label: 'Portada (Hero)', icon: '🖼️', route: '/admin/portada' },
     { label: 'Administradores', icon: '👤', route: '/admin/administradores' },
   ];
 

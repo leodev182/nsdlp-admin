@@ -19,6 +19,11 @@ export const routes: Routes = [
           import('./features/shell/dashboard.component').then(m => m.DashboardComponent),
       },
       {
+        path: 'portada',
+        loadComponent: () =>
+          import('./features/hero/hero-editor.component').then(m => m.HeroEditorComponent),
+      },
+      {
         path: 'sections/:slug',
         loadComponent: () =>
           import('./features/sections/section-editor.component').then(m => m.SectionEditorComponent),

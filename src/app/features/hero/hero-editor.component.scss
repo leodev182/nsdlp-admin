@@ -1,0 +1,140 @@
+:host { display: block; max-width: 860px; }
+
+.hero-editor__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1b2e4a;
+  margin-bottom: 0.25rem;
+}
+
+.hero-editor__hint {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-bottom: 1rem;
+}
+
+.hero-editor__loading { color: #64748b; }
+
+.card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.card__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1b2e4a;
+  margin-bottom: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+  flex: 1;
+
+  label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+
+    small { font-weight: 400; color: #94a3b8; }
+  }
+}
+
+input[type='text'],
+textarea {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.9rem;
+
+  &:focus {
+    outline: 2px solid #c9a84c;
+    outline-offset: 1px;
+    border-color: #c9a84c;
+  }
+}
+
+textarea { resize: vertical; }
+
+.required { color: #dc2626; }
+
+.row {
+  display: flex;
+  gap: 1rem;
+
+  @media (max-width: 640px) { flex-direction: column; gap: 0; }
+}
+
+.info-row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr auto auto auto;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+
+  @media (max-width: 640px) { grid-template-columns: 1fr 1fr; }
+}
+
+.icon-btn {
+  width: 2.25rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+  cursor: pointer;
+
+  &:disabled { opacity: 0.4; cursor: default; }
+  &.danger { color: #dc2626; }
+}
+
+.add-btn {
+  margin-top: 0.25rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px dashed #94a3b8;
+  border-radius: 6px;
+  background: transparent;
+  color: #1b2e4a;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.hero-editor__error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  font-size: 0.875rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.save-btn {
+  padding: 0.7rem 1.5rem;
+  border: none;
+  border-radius: 6px;
+  background: #c9a84c;
+  color: #0f1c2e;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+.saved {
+  color: #15803d;
+  font-size: 0.875rem;
+  font-weight: 600;
+}

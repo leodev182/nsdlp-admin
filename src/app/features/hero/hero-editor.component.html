@@ -1,0 +1,94 @@
+<div class="hero-editor">
+  <h2 class="hero-editor__title">Portada (Hero)</h2>
+  <p class="hero-editor__hint">Lo primero que se ve al entrar al sitio. El diseño es fijo; aquí cambias la imagen y los textos.</p>
+
+  @if (loading()) {
+    <p class="hero-editor__loading">Cargando…</p>
+  } @else {
+    <form (ngSubmit)="save()">
+
+      <section class="card">
+        <h3 class="card__title">Imagen de fondo</h3>
+        <app-image-upload
+          [publicId]="form.image_public_id"
+          [alt]="form.image_alt"
+          (uploaded)="onImage($event)"
+        />
+        <div class="field">
+          <label for="h-alt">Descripción de la imagen <small>(para personas con lector de pantalla)</small></label>
+          <input id="h-alt" type="text" name="alt" [(ngModel)]="form.image_alt" placeholder="Fachada de la parroquia al atardecer" />
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 class="card__title">Textos</h3>
+        <div class="field">
+          <label for="h-loc">Línea superior</label>
+          <input id="h-loc" type="text" name="loc" [(ngModel)]="form.location_tag" />
+        </div>
+        <div class="field">
+          <label for="h-title">Título <span class="required">*</span> <small>(Enter = salto de línea)</small></label>
+          <textarea id="h-title" name="title" rows="2" [(ngModel)]="form.title" required></textarea>
+        </div>
+        <div class="field">
+          <label for="h-sub">Subtítulo</label>
+          <textarea id="h-sub" name="sub" rows="2" [(ngModel)]="form.subtitle"></textarea>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 class="card__title">Botones</h3>
+        <div class="row">
+          <div class="field">
+            <label for="h-b1l">Botón principal: texto</label>
+            <input id="h-b1l" type="text" name="b1l" [(ngModel)]="form.cta_primary_label" />
+          </div>
+          <div class="field">
+            <label for="h-b1h">Botón principal: enlace</label>
+            <input id="h-b1h" type="text" name="b1h" [(ngModel)]="form.cta_primary_href" placeholder="#horarios o https://…" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="h-b2l">Botón secundario: texto</label>
+            <input id="h-b2l" type="text" name="b2l" [(ngModel)]="form.cta_secondary_label" />
+          </div>
+          <div class="field">
+            <label for="h-b2h">Botón secundario: enlace</label>
+            <input id="h-b2h" type="text" name="b2h" [(ngModel)]="form.cta_secondary_href" />
+          </div>
+        </div>
+        <p class="hero-editor__hint">Deja el texto vacío para ocultar un botón.</p>
+      </section>
+
+      <section class="card">
+        <h3 class="card__title">Franja de información</h3>
+        <p class="hero-editor__hint">La barra bajo la portada: horarios de misa, dirección, contacto…</p>
+
+        @for (item of infoBar; track $index; let i = $index, first = $first, last = $last) {
+          <div class="info-row">
+            <input type="text" [name]="'il' + i" [(ngModel)]="item.label" placeholder="LUNES A SÁBADO" aria-label="Etiqueta" />
+            <input type="text" [name]="'iv' + i" [(ngModel)]="item.value" placeholder="19:30 y 20:00 hrs" aria-label="Valor" />
+            <button type="button" class="icon-btn" (click)="moveInfo(i, -1)" [disabled]="first" aria-label="Subir">↑</button>
+            <button type="button" class="icon-btn" (click)="moveInfo(i, 1)" [disabled]="last" aria-label="Bajar">↓</button>
+            <button type="button" class="icon-btn danger" (click)="removeInfo(i)" aria-label="Quitar">✕</button>
+          </div>
+        }
+        <button type="button" class="add-btn" (click)="addInfo()">+ Agregar dato</button>
+      </section>
+
+      @if (error()) {
+        <p class="hero-editor__error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="actions">
+        <button type="submit" class="save-btn" [disabled]="saving()">
+          @if (saving()) { Guardando… } @else { Guardar cambios }
+        </button>
+        @if (saved()) {
+          <span class="saved" role="status">✓ Guardado. La web se actualiza en segundos.</span>
+        }
+      </div>
+    </form>
+  }
+</div>
