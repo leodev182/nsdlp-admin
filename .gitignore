@@ -20,3 +20,20 @@ dist/
 .idea/
 *.swp
 Thumbs.db
+
+# Vercel
+.vercel/
+
+# Agentes de IA y herramientas locales (nunca a git)
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+.claude/
+.remember/
+agent/
+*.toon
+.cursor/
+.cursorrules
+.windsurf/
+.github/copilot-instructions.md
