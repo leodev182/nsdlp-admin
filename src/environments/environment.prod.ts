@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  pocketbaseUrl: 'https://api.tudominio.com',
+  pocketbaseUrl: 'https://fedora-node.tailb64f41.ts.net',
 };

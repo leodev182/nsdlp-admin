@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "angular",
+  "installCommand": "bun install",
+  "buildCommand": "bun run build",
+  "outputDirectory": "dist/admin-nsdlp/browser",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}
