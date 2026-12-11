@@ -5,7 +5,6 @@ import { environment } from '../../../environments/environment';
 export interface AdminRecord extends RecordModel {
   email: string;
   name: string;
-  invited_by: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -25,6 +24,8 @@ export class PbService {
   }
 
   async login(email: string, password: string): Promise<void> {
+    // Descarta cualquier token previo (p. ej. de otro proyecto en el mismo localhost:4200).
+    this.pb.authStore.clear();
     await this.pb.collection('admins').authWithPassword(email, password);
   }
 
