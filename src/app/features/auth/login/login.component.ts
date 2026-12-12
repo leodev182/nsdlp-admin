@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { ClientResponseError } from 'pocketbase';
 import { PbService } from '../../../core/services/pb.service';
 
 @Component({
@@ -29,10 +30,19 @@ export class LoginComponent {
     try {
       await this.pb.login(this.email, this.password);
       this.router.navigate(['/admin']);
-    } catch {
-      this.error.set('Correo o contraseña incorrectos.');
+    } catch (err: unknown) {
+      this.error.set(this.errorMessage(err));
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Solo un 400 significa credenciales malas; lo demás es conexión o servidor. */
+  private errorMessage(err: unknown): string {
+    const status = err instanceof ClientResponseError ? err.status : -1;
+    if (status === 400) return 'Correo o contraseña incorrectos.';
+    if (status === 429) return 'Demasiados intentos. Espera un momento y prueba de nuevo.';
+    if (status === 0) return 'No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.';
+    return 'El servidor no está respondiendo bien. Intenta de nuevo en unos minutos.';
   }
 }
