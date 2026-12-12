@@ -1,0 +1,128 @@
+$navy: #1b2e4a;
+$gold: #c9a84c;
+
+:host { display: block; }
+
+.create__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: $navy;
+  margin-bottom: 1rem;
+}
+
+.create__error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  font-size: 0.875rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+}
+
+.create__types {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 0.75rem;
+
+  @media (max-width: 480px) { grid-template-columns: 1fr 1fr; }
+
+  legend {
+    font-size: 0.95rem;
+    color: #475569;
+    padding: 0;
+    margin-bottom: 0.75rem;
+  }
+}
+
+.type {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.75rem;
+  background: #fff;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+
+  &:hover { border-color: #94a3b8; }
+  &--on, &--on:hover { border-color: $gold; background: #fffdf6; }
+  &:focus-within { outline: 2px solid $navy; outline-offset: 2px; }
+}
+
+.type__radio {
+  position: absolute;
+  opacity: 0;
+}
+
+.type__sketch {
+  width: 100%;
+  background: #f8fafc;
+  border-radius: 6px;
+  margin-bottom: 0.4rem;
+
+  rect, circle { fill: #cbd5e1; }
+  .dark { fill: $navy; }
+  .img { fill: #e3cf94; }
+  .arrow { fill: none; stroke: $navy; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+}
+
+.type__label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: $navy;
+}
+
+.type__hint {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.create__position {
+  margin-bottom: 1.5rem;
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 0.4rem;
+  }
+
+  select {
+    width: 100%;
+    max-width: 340px;
+    padding: 0.6rem 0.75rem;
+    font: inherit;
+    font-size: 0.9rem;
+    color: #1e293b;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+  }
+}
+
+.create__hint {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-top: 0.5rem;
+}
+
+.create__submit {
+  padding: 0.65rem 1.5rem;
+  background: $navy;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+
+  &:hover:not(:disabled) { opacity: 0.85; }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+}

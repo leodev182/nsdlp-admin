@@ -1,19 +1,29 @@
-@if (section()) {
+@if (section(); as s) {
   <div class="editor">
     <div class="editor__header">
-      <h2 class="editor__title">{{ section()!.label }}</h2>
-      <span class="editor__badge" [class.on]="section()!.enabled">
-        {{ section()!.enabled ? 'Visible' : 'Oculta' }}
+      <h2 class="editor__title">{{ sectionName(s) }}</h2>
+      <span class="editor__type">{{ sectionTypeLabel(s) }}</span>
+      <span class="editor__badge" [class.on]="s.enabled">
+        {{ s.enabled ? 'Visible' : 'Oculta' }}
       </span>
     </div>
 
     <p class="editor__hint">
-      Edita el contenido JSON de esta sección. Los cambios se reflejan en la web al guardar.
+      Por ahora el contenido se edita como JSON y la web todavía no muestra estas secciones.
     </p>
 
     @if (error()) {
       <p class="editor__error" role="alert">{{ error() }}</p>
     }
+
+    <div class="editor__field">
+      <label for="position">Puesto en la página</label>
+      <select #pos id="position" class="editor__select" [disabled]="saving()" (change)="move(pos)">
+        @for (p of positions(); track p) {
+          <option [value]="p" [selected]="p === s.order">{{ p }}</option>
+        }
+      </select>
+    </div>
 
     <div class="editor__field">
       <label for="content-json">Contenido (JSON)</label>
@@ -34,6 +44,21 @@
     </div>
 
     <div class="editor__actions">
+      @if (confirmingDelete()) {
+        <div class="editor__confirm" role="alert">
+          <span>¿Eliminar {{ sectionName(s) }} y su contenido? No se puede deshacer.</span>
+          <button type="button" class="editor__delete editor__delete--sure" (click)="remove()" [disabled]="saving()">
+            Sí, eliminar
+          </button>
+          <button type="button" class="editor__cancel" (click)="confirmingDelete.set(false)" [disabled]="saving()">
+            Cancelar
+          </button>
+        </div>
+      } @else {
+        <button type="button" class="editor__delete" (click)="confirmingDelete.set(true)" [disabled]="saving()">
+          Eliminar sección
+        </button>
+      }
       <button
         class="editor__save"
         (click)="save()"
@@ -46,5 +71,5 @@
     </div>
   </div>
 } @else {
-  <div class="editor__loading">Cargando sección…</div>
+  <div class="editor__loading">Buscando la sección… Si no aparece, es que fue eliminada.</div>
 }

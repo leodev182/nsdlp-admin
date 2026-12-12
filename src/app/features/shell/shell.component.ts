@@ -1,7 +1,7 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { PbService } from '../../core/services/pb.service';
-import { SectionsService, Section } from '../../core/services/sections.service';
+import { SectionsService, Section, sectionName, sectionTypeLabel } from '../../core/services/sections.service';
 
 @Component({
   selector: 'app-shell',
@@ -11,9 +11,11 @@ import { SectionsService, Section } from '../../core/services/sections.service';
   styleUrl: './shell.component.scss',
 })
 export class ShellComponent implements OnInit {
-  sections = signal<Section[]>([]);
   loading = signal(true);
   sidebarOpen = signal(false);
+
+  readonly sectionName = sectionName;
+  readonly sectionTypeLabel = sectionTypeLabel;
 
   readonly navLinks = [
     { label: 'Portada (Hero)', icon: '🖼️', route: '/admin/portada' },
@@ -22,23 +24,20 @@ export class ShellComponent implements OnInit {
 
   constructor(
     public pb: PbService,
-    private sectionsService: SectionsService,
+    public sectionsService: SectionsService,
     private router: Router,
   ) {}
 
   async ngOnInit() {
     try {
-      this.sections.set(await this.sectionsService.getAll());
+      await this.sectionsService.load();
     } finally {
       this.loading.set(false);
     }
   }
 
   async toggleSection(section: Section) {
-    const updated = await this.sectionsService.toggle(section.id, !section.enabled);
-    this.sections.update(list =>
-      list.map(s => (s.id === section.id ? { ...s, enabled: updated.enabled } : s))
-    );
+    await this.sectionsService.toggle(section.id, !section.enabled);
   }
 
   logout() {
@@ -46,8 +45,8 @@ export class ShellComponent implements OnInit {
     this.router.navigate(['/login']);
   }
 
-  navigateToSection(slug: string) {
-    this.router.navigate(['/admin/sections', slug]);
+  navigateToSection(id: string) {
+    this.router.navigate(['/admin/sections', id]);
     this.sidebarOpen.set(false);
   }
 }

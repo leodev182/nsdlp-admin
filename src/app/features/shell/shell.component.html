@@ -25,26 +25,35 @@
           }
         </div>
       } @else {
-        @for (section of sections(); track section.id) {
-          <div class="sidebar__section-row" [class.active]="router.url.includes(section.slug)">
+        @for (section of sectionsService.sections(); track section.id) {
+          <div class="sidebar__section-row" [class.active]="router.url.includes(section.id)">
             <button
               class="sidebar__section-btn"
-              (click)="navigateToSection(section.slug)"
-              [attr.aria-current]="router.url.includes(section.slug) ? 'page' : null"
+              (click)="navigateToSection(section.id)"
+              [attr.aria-current]="router.url.includes(section.id) ? 'page' : null"
             >
-              {{ section.label }}
+              {{ sectionName(section) }}
+              <span class="sidebar__section-type">{{ sectionTypeLabel(section) }}</span>
             </button>
             <button
               class="sidebar__toggle"
               [class.on]="section.enabled"
               (click)="toggleSection(section)"
-              [attr.aria-label]="(section.enabled ? 'Ocultar ' : 'Mostrar ') + section.label"
+              [attr.aria-label]="(section.enabled ? 'Ocultar ' : 'Mostrar ') + sectionName(section)"
               [attr.aria-pressed]="section.enabled"
             >
               <span class="sidebar__toggle-thumb"></span>
             </button>
           </div>
+        } @empty {
+          <p class="sidebar__empty">Aún no hay secciones.</p>
         }
+        <a
+          class="sidebar__add"
+          routerLink="/admin/sections/nueva"
+          routerLinkActive="sidebar__add--active"
+          (click)="sidebarOpen.set(false)"
+        >+ Nueva sección</a>
       }
 
       <div class="sidebar__divider"></div>

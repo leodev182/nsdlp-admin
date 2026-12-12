@@ -1,0 +1,90 @@
+<h2 class="create__title">Nueva sección</h2>
+
+@if (error()) {
+  <p class="create__error" role="alert">{{ error() }}</p>
+}
+
+<fieldset class="create__types" [disabled]="saving()">
+  <legend>¿Qué tipo de sección quieres?</legend>
+  @for (t of types; track t.value) {
+    <label class="type" [class.type--on]="type() === t.value">
+      <input
+        type="radio"
+        name="type"
+        class="type__radio"
+        [value]="t.value"
+        [checked]="type() === t.value"
+        (change)="type.set(t.value)"
+      />
+      <svg class="type__sketch" viewBox="0 0 120 70" aria-hidden="true">
+        @switch (t.value) {
+          @case ('texto') {
+            <rect class="dark" x="30" y="12" width="60" height="8" rx="2" />
+            <rect x="15" y="30" width="90" height="5" rx="2" />
+            <rect x="15" y="41" width="90" height="5" rx="2" />
+            <rect x="15" y="52" width="60" height="5" rx="2" />
+          }
+          @case ('texto_imagen') {
+            <rect class="dark" x="10" y="14" width="40" height="7" rx="2" />
+            <rect x="10" y="29" width="46" height="5" rx="2" />
+            <rect x="10" y="40" width="46" height="5" rx="2" />
+            <rect x="10" y="51" width="30" height="5" rx="2" />
+            <rect class="img" x="66" y="12" width="44" height="46" rx="3" />
+          }
+          @case ('tarjetas_verticales') {
+            @for (x of [8, 45, 82]; track x) {
+              <rect class="img" [attr.x]="x" y="10" width="30" height="26" rx="3" />
+              <rect class="dark" [attr.x]="x" y="41" width="24" height="5" rx="2" />
+              <rect [attr.x]="x" y="50" width="30" height="4" rx="2" />
+              <rect [attr.x]="x" y="57" width="20" height="4" rx="2" />
+            }
+          }
+          @case ('tarjetas_horizontales') {
+            @for (y of [8, 39]; track y) {
+              <rect class="img" x="10" [attr.y]="y" width="36" height="24" rx="3" />
+              <rect class="dark" x="53" [attr.y]="y + 2" width="34" height="5" rx="2" />
+              <rect x="53" [attr.y]="y + 11" width="57" height="4" rx="2" />
+              <rect x="53" [attr.y]="y + 18" width="44" height="4" rx="2" />
+            }
+          }
+          @case ('galeria') {
+            @for (x of [10, 45, 80]; track x) {
+              <rect class="img" [attr.x]="x" y="8" width="30" height="25" rx="3" />
+              <rect class="img" [attr.x]="x" y="38" width="30" height="25" rx="3" />
+            }
+          }
+          @case ('carrusel') {
+            <rect class="img" x="24" y="8" width="72" height="44" rx="3" />
+            <path class="arrow" d="M15 24l-6 6 6 6M105 24l6 6-6 6" />
+            <circle class="dark" cx="52" cy="61" r="2.5" />
+            <circle cx="60" cy="61" r="2.5" />
+            <circle cx="68" cy="61" r="2.5" />
+          }
+        }
+      </svg>
+      <span class="type__label">{{ t.label }}</span>
+      <span class="type__hint">{{ t.hint }}</span>
+    </label>
+  }
+</fieldset>
+
+<div class="create__position">
+  <label for="position">Puesto en la página</label>
+  <select id="position" [disabled]="saving()" (change)="choosePosition($any($event.target).value)">
+    @for (p of positions(); track p.value) {
+      <option [value]="p.value" [selected]="p.value === position()">{{ p.label }}</option>
+    }
+  </select>
+  <p class="create__hint">
+    @if (position() < last()) {
+      Será la Sección {{ position() }}. La que hoy ocupa ese puesto y las siguientes bajan un lugar.
+    } @else {
+      Será la Sección {{ position() }}.
+    }
+    Se crea oculta: la muestras cuando esté lista.
+  </p>
+</div>
+
+<button type="button" class="create__submit" (click)="create()" [disabled]="!type() || saving()">
+  {{ saving() ? 'Creando…' : 'Crear sección' }}
+</button>

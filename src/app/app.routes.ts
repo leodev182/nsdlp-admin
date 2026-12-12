@@ -24,7 +24,12 @@ export const routes: Routes = [
           import('./features/hero/hero-editor.component').then(m => m.HeroEditorComponent),
       },
       {
-        path: 'sections/:slug',
+        path: 'sections/nueva',
+        loadComponent: () =>
+          import('./features/sections/section-create.component').then(m => m.SectionCreateComponent),
+      },
+      {
+        path: 'sections/:id',
         loadComponent: () =>
           import('./features/sections/section-editor.component').then(m => m.SectionEditorComponent),
       },

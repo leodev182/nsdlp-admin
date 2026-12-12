@@ -80,9 +80,58 @@
   color: #ef4444;
 }
 
+.editor__type {
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.editor__select {
+  width: 100px;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: #1e293b;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+}
+
 .editor__actions {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.editor__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.875rem;
+  color: #1e293b;
+}
+
+.editor__delete,
+.editor__cancel {
+  padding: 0.55rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: none;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  color: #475569;
+  cursor: pointer;
+
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+}
+
+.editor__delete {
+  border-color: #fecaca;
+  color: #dc2626;
+
+  &--sure { background: #dc2626; border-color: #dc2626; color: #fff; }
 }
 
 .editor__save {
