@@ -1,0 +1,35 @@
+<div class="rt">
+  <div class="rt__bar" role="toolbar" [attr.aria-label]="'Formato de ' + label()">
+    <button type="button" (click)="bold()" [class.on]="active().bold" [attr.aria-pressed]="active().bold"><b>Negrita</b></button>
+    <button type="button" (click)="italic()" [class.on]="active().italic" [attr.aria-pressed]="active().italic"><i>Cursiva</i></button>
+    <button type="button" (click)="bulletList()" [class.on]="active().bullet" [attr.aria-pressed]="active().bullet">• Lista</button>
+    <button type="button" (click)="orderedList()" [class.on]="active().ordered" [attr.aria-pressed]="active().ordered">1. Lista</button>
+    <button type="button" (click)="toggleLink()" [class.on]="active().link" [attr.aria-expanded]="linkOpen()">Enlace</button>
+    <span class="rt__gap"></span>
+    <button type="button" (click)="undo()" [disabled]="!active().undo">↶ Deshacer</button>
+    <button type="button" (click)="redo()" [disabled]="!active().redo">↷ Rehacer</button>
+  </div>
+
+  @if (linkOpen()) {
+    <div class="rt__link">
+      <input
+        #linkInput
+        type="text"
+        [value]="currentLink()"
+        placeholder="www.iglesia.cl, un correo o un teléfono"
+        aria-label="Dirección del enlace"
+        (keydown.enter)="$event.preventDefault(); applyLink(linkInput.value)"
+        (keydown.escape)="linkOpen.set(false)"
+      />
+      <button type="button" class="rt__apply" (click)="applyLink(linkInput.value)">Poner enlace</button>
+      @if (active().link) {
+        <button type="button" (click)="removeLink()">Quitar enlace</button>
+      }
+      @if (linkError()) {
+        <p role="alert">{{ linkError() }}</p>
+      }
+    </div>
+  }
+
+  <div #host class="rt__host"></div>
+</div>

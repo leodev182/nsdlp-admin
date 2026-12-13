@@ -17,6 +17,9 @@
     "@angular/forms": "^22.2.0",
     "@angular/platform-browser": "^22.2.0",
     "@angular/router": "^22.2.0",
+    "@tiptap/core": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
     "pocketbase": "^0.28.2",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"

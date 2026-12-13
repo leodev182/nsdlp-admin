@@ -1,12 +1,17 @@
-import { Component, computed, effect, input, signal, untracked } from '@angular/core';
-import { Router } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { SectionsService, sectionName, sectionTypeLabel } from '../../core/services/sections.service';
+import { UnsavedService } from '../../core/services/unsaved.service';
+import { ImageUploadComponent } from '../../shared/image-upload/image-upload.component';
+import { RichTextComponent } from '../../shared/rich-text/rich-text.component';
+import { SectionForm, SectionItem, kindOf, newItem, problem, toContent, toForm } from './section-content';
 
 @Component({
   selector: 'app-section-editor',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, NgTemplateOutlet, ImageUploadComponent, RichTextComponent],
   templateUrl: './section-editor.component.html',
   styleUrl: './section-editor.component.scss',
 })
@@ -16,27 +21,38 @@ export class SectionEditorComponent {
 
   readonly section = computed(() => this.sectionsService.sections().find(s => s.id === this.id()) ?? null);
   readonly positions = computed(() => this.sectionsService.sections().map(s => s.order));
+  readonly kind = computed(() => kindOf(this.section()?.type ?? 'texto'));
   readonly sectionName = sectionName;
   readonly sectionTypeLabel = sectionTypeLabel;
 
-  contentJson = signal('');
+  readonly form = signal<SectionForm>(toForm(null));
+  /** Lo último guardado, para saber si hay cambios pendientes. */
+  private readonly savedJson = signal('');
+  readonly dirty = computed(
+    () => !!this.section() && JSON.stringify(toContent(this.form(), this.kind())) !== this.savedJson(),
+  );
+
   saving = signal(false);
   saved = signal(false);
   confirmingDelete = signal(false);
   error = signal('');
-  jsonError = signal('');
 
   constructor(
     private sectionsService: SectionsService,
     private router: Router,
   ) {
-    // Rellena el editor al abrir otra sección, sin pisar lo escrito cuando solo cambia el puesto.
+    const unsaved = inject(UnsavedService);
+    unsaved.watch(() => this.dirty());
+    inject(DestroyRef).onDestroy(() => unsaved.clear());
+
+    // Rellena el formulario al abrir otra sección, sin pisar lo escrito cuando solo cambia el puesto.
     const openId = computed(() => this.section()?.id);
     effect(() => {
       openId();
       untracked(() => {
-        this.contentJson.set(JSON.stringify(this.section()?.content ?? {}, null, 2));
-        this.jsonError.set('');
+        const form = toForm(this.section()?.content);
+        this.form.set(form);
+        this.savedJson.set(JSON.stringify(toContent(form, this.kind())));
         this.error.set('');
         this.saved.set(false);
         this.confirmingDelete.set(false);
@@ -44,22 +60,51 @@ export class SectionEditorComponent {
     });
   }
 
-  validateJson(value: string) {
-    try {
-      JSON.parse(value);
-      this.jsonError.set('');
-    } catch {
-      this.jsonError.set('JSON inválido');
-    }
+  patch(changes: Partial<SectionForm>) {
+    this.form.update(f => ({ ...f, ...changes }));
+    this.saved.set(false);
+  }
+
+  patchItem(key: number, changes: Partial<SectionItem>) {
+    this.patch({ items: this.form().items.map(i => (i.key === key ? { ...i, ...changes } : i)) });
+  }
+
+  /** El botón es igual en la sección y en cada tarjeta: las tarjetas tienen `key`. */
+  readonly patchButton = (target: SectionForm | SectionItem, changes: { button_label?: string; button_href?: string }) =>
+    'key' in target ? this.patchItem(target.key, changes) : this.patch(changes);
+
+  addItem(data: Partial<SectionItem> = {}) {
+    this.patch({ items: [...this.form().items, newItem(data)] });
+  }
+
+  moveItem(index: number, delta: -1 | 1) {
+    const items = [...this.form().items];
+    [items[index], items[index + delta]] = [items[index + delta], items[index]];
+    this.patch({ items });
+  }
+
+  removeItem(item: SectionItem, name: string) {
+    const empty = !item.image && !item.title && !item.text && !item.alt;
+    if (!empty && !confirm(`¿Quitar ${name}?`)) return;
+    this.patch({ items: this.form().items.filter(i => i.key !== item.key) });
   }
 
   async save() {
-    if (this.jsonError()) return;
-    await this.run('Error al guardar. Intenta de nuevo.', async () => {
-      await this.sectionsService.updateContent(this.id(), JSON.parse(this.contentJson()));
+    const message = problem(this.form(), this.kind());
+    if (message) {
+      this.error.set(message);
+      return;
+    }
+    await this.run('No se pudo guardar. Revisa tu conexión e intenta de nuevo; lo que escribiste sigue aquí.', async () => {
+      const content = toContent(this.form(), this.kind());
+      await this.sectionsService.updateContent(this.id(), content);
+      this.savedJson.set(JSON.stringify(content));
       this.saved.set(true);
-      setTimeout(() => this.saved.set(false), 2500);
     });
+  }
+
+  async toggle(enabled: boolean) {
+    await this.run('No se pudo cambiar. Intenta de nuevo.', () => this.sectionsService.toggle(this.id(), enabled));
   }
 
   async move(select: HTMLSelectElement) {

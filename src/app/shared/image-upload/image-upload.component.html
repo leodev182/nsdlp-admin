@@ -1,4 +1,5 @@
 <div class="upload">
+  @if (!multiple()) {
   <div class="upload__preview" [class.empty]="!publicId()">
     @if (publicId()) {
       <img [src]="previewUrl()" [alt]="alt()" loading="lazy" />
@@ -6,15 +7,23 @@
       <span>Sin imagen</span>
     }
     @if (uploading()) {
-      <div class="upload__busy" role="status">Subiendo…</div>
+      <div class="upload__busy" role="status">{{ progress() }}</div>
     }
   </div>
+  }
 
   <label class="upload__btn" [class.disabled]="uploading()">
-    <input type="file" accept="image/*" (change)="onFile($event)" [disabled]="uploading()" />
-    {{ publicId() ? 'Cambiar imagen' : 'Subir imagen' }}
+    <input type="file" accept="image/*" [multiple]="multiple()" (change)="onFile($event)" [disabled]="uploading()" />
+    @if (multiple()) {
+      {{ uploading() ? progress() : '+ Agregar fotos' }}
+    } @else {
+      {{ publicId() ? 'Cambiar imagen' : 'Subir imagen' }}
+    }
   </label>
-  <p class="upload__hint">JPG, PNG o WebP · máximo {{ maxMb }} MB. Se optimiza automáticamente.</p>
+  @if (removable() && publicId()) {
+    <button type="button" class="upload__remove" (click)="removed.emit()" [disabled]="uploading()">Quitar imagen</button>
+  }
+  <p class="upload__hint">{{ multiple() ? 'Puedes elegir varias a la vez · ' : '' }}JPG, PNG o WebP · máximo {{ maxMb }} MB. Se optimiza automáticamente.</p>
 
   @if (error()) {
     <p class="upload__error" role="alert">{{ error() }}</p>

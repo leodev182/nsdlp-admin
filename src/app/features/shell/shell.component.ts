@@ -2,6 +2,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { PbService } from '../../core/services/pb.service';
 import { SectionsService, Section, sectionName, sectionTypeLabel } from '../../core/services/sections.service';
+import { UnsavedService } from '../../core/services/unsaved.service';
 
 @Component({
   selector: 'app-shell',
@@ -26,6 +27,7 @@ export class ShellComponent implements OnInit {
     public pb: PbService,
     public sectionsService: SectionsService,
     private router: Router,
+    private unsaved: UnsavedService,
   ) {}
 
   async ngOnInit() {
@@ -41,6 +43,8 @@ export class ShellComponent implements OnInit {
   }
 
   logout() {
+    if (!this.unsaved.confirmLeave()) return;
+    this.unsaved.clear();
     this.pb.logout();
     this.router.navigate(['/login']);
   }

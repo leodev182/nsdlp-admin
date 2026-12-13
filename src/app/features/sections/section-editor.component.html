@@ -1,23 +1,140 @@
 @if (section(); as s) {
-  <div class="editor">
-    <div class="editor__header">
-      <h2 class="editor__title">{{ sectionName(s) }}</h2>
-      <span class="editor__type">{{ sectionTypeLabel(s) }}</span>
-      <span class="editor__badge" [class.on]="s.enabled">
-        {{ s.enabled ? 'Visible' : 'Oculta' }}
-      </span>
+  <div class="editor__header">
+    <h2 class="editor__title">{{ sectionName(s) }}</h2>
+    <span class="editor__type">{{ sectionTypeLabel(s) }}</span>
+    <span class="editor__badge" [class.on]="s.enabled">{{ s.enabled ? 'Se ve en la web' : 'Oculta' }}</span>
+    <button type="button" class="btn" (click)="toggle(!s.enabled)" [disabled]="saving()">
+      {{ s.enabled ? 'Ocultar' : 'Mostrar en la web' }}
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label for="s-title">{{ kind() === 'texto' || kind() === 'texto_imagen' ? 'Título' : 'Título de la sección' }}</label>
+      <input id="s-title" type="text" [ngModel]="form().title" (ngModelChange)="patch({ title: $event })" />
     </div>
 
-    <p class="editor__hint">
-      Por ahora el contenido se edita como JSON y la web todavía no muestra estas secciones.
-    </p>
+    @if (kind() === 'texto' || kind() === 'texto_imagen') {
+      <div class="field">
+        <span class="label">Texto</span>
+        <app-rich-text [value]="form().text" (changed)="patch({ text: $event })" />
+      </div>
+    }
 
+    @if (kind() === 'texto_imagen') {
+      <div class="field">
+        <span class="label">Imagen</span>
+        <app-image-upload
+          class="photo"
+          [publicId]="form().image"
+          [alt]="form().alt"
+          [removable]="true"
+          (uploaded)="patch({ image: $event })"
+          (removed)="patch({ image: '' })"
+        />
+      </div>
+      @if (form().image) {
+        <div class="field">
+          <label for="s-alt">¿Qué se ve en la imagen? <small>Se lo lee el teléfono a las personas ciegas.</small></label>
+          <input id="s-alt" type="text" [ngModel]="form().alt" (ngModelChange)="patch({ alt: $event })" />
+        </div>
+        <fieldset class="field side">
+          <legend class="label">¿A qué lado va la imagen?</legend>
+          <label><input type="radio" name="side" [checked]="form().image_side === 'left'" (change)="patch({ image_side: 'left' })" /> Izquierda</label>
+          <label><input type="radio" name="side" [checked]="form().image_side === 'right'" (change)="patch({ image_side: 'right' })" /> Derecha</label>
+        </fieldset>
+      }
+      <ng-container [ngTemplateOutlet]="button" [ngTemplateOutletContext]="{ $implicit: form(), id: 's', change: patchButton }" />
+    }
+  </div>
+
+  @if (kind() === 'tarjetas') {
+    @for (item of form().items; track item.key; let i = $index, first = $first, last = $last) {
+      <section class="card" [attr.aria-label]="'Tarjeta ' + (i + 1)">
+        <div class="card__head">
+          <h3>Tarjeta {{ i + 1 }}</h3>
+          <button type="button" class="btn" (click)="moveItem(i, -1)" [disabled]="first">↑ Subir</button>
+          <button type="button" class="btn" (click)="moveItem(i, 1)" [disabled]="last">↓ Bajar</button>
+          <button type="button" class="btn btn--danger" (click)="removeItem(item, 'la tarjeta ' + (i + 1))">Quitar</button>
+        </div>
+        <div class="card__cols">
+          <app-image-upload
+            class="photo"
+            [publicId]="item.image"
+            [removable]="true"
+            (uploaded)="patchItem(item.key, { image: $event })"
+            (removed)="patchItem(item.key, { image: '' })"
+          />
+          <div>
+            <div class="field">
+              <label [for]="'t' + item.key">Título</label>
+              <input [id]="'t' + item.key" type="text" [ngModel]="item.title" (ngModelChange)="patchItem(item.key, { title: $event })" />
+            </div>
+            <div class="field">
+              <span class="label">Texto</span>
+              <app-rich-text
+                [label]="'Texto de la tarjeta ' + (i + 1)"
+                [value]="item.text"
+                (changed)="patchItem(item.key, { text: $event })"
+              />
+            </div>
+          </div>
+        </div>
+        <ng-container [ngTemplateOutlet]="button" [ngTemplateOutletContext]="{ $implicit: item, id: item.key, change: patchButton }" />
+      </section>
+    } @empty {
+      <p class="editor__empty">Todavía no hay tarjetas. Agrega la primera.</p>
+    }
+    <button type="button" class="add" (click)="addItem()">+ Agregar tarjeta</button>
+  }
+
+  @if (kind() === 'fotos') {
+    <div class="photos">
+      @for (item of form().items; track item.key; let i = $index, first = $first, last = $last) {
+        <section class="card card--photo" [attr.aria-label]="'Foto ' + (i + 1)">
+          <app-image-upload
+            class="photo"
+            [publicId]="item.image"
+            [alt]="item.alt"
+            (uploaded)="patchItem(item.key, { image: $event })"
+          />
+          <div class="field">
+            <label [for]="'a' + item.key">¿Qué se ve en la foto?</label>
+            <input [id]="'a' + item.key" type="text" [ngModel]="item.alt" (ngModelChange)="patchItem(item.key, { alt: $event })" />
+          </div>
+          <div class="card__head">
+            <button type="button" class="btn" (click)="moveItem(i, -1)" [disabled]="first" [attr.aria-label]="'Mover antes la foto ' + (i + 1)">← Antes</button>
+            <button type="button" class="btn" (click)="moveItem(i, 1)" [disabled]="last" [attr.aria-label]="'Mover después la foto ' + (i + 1)">Después →</button>
+            <button type="button" class="btn btn--danger" (click)="removeItem(item, 'la foto ' + (i + 1))">Quitar</button>
+          </div>
+        </section>
+      }
+    </div>
+    <div class="add add--photos">
+      <app-image-upload [multiple]="true" (uploaded)="addItem({ image: $event })" />
+    </div>
+  }
+
+  <div class="savebar">
     @if (error()) {
       <p class="editor__error" role="alert">{{ error() }}</p>
     }
+    <button type="button" class="editor__save" (click)="save()" [disabled]="saving() || !dirty()">
+      {{ saving() ? 'Un momento…' : 'Guardar cambios' }}
+    </button>
+    <span role="status">
+      @if (dirty()) {
+        Tienes cambios sin guardar.
+      } @else if (saved()) {
+        <span class="ok">✓ Guardado.</span>
+        {{ s.enabled ? 'En menos de un minuto se ve en la web.' : 'La sección sigue oculta: presiona «Mostrar en la web» cuando esté lista.' }}
+      }
+    </span>
+  </div>
 
-    <div class="editor__field">
-      <label for="position">Puesto en la página</label>
+  <div class="editor__extra">
+    <div>
+      <label class="label" for="position">Puesto en la página</label>
       <select #pos id="position" class="editor__select" [disabled]="saving()" (change)="move(pos)">
         @for (p of positions(); track p) {
           <option [value]="p" [selected]="p === s.order">{{ p }}</option>
@@ -25,51 +142,31 @@
       </select>
     </div>
 
-    <div class="editor__field">
-      <label for="content-json">Contenido (JSON)</label>
-      <textarea
-        id="content-json"
-        class="editor__textarea"
-        [class.invalid]="jsonError()"
-        [ngModel]="contentJson()"
-        (ngModelChange)="contentJson.set($event); validateJson($event)"
-        [disabled]="saving()"
-        rows="20"
-        spellcheck="false"
-        autocomplete="off"
-      ></textarea>
-      @if (jsonError()) {
-        <p class="editor__json-error">{{ jsonError() }}</p>
-      }
-    </div>
-
-    <div class="editor__actions">
-      @if (confirmingDelete()) {
-        <div class="editor__confirm" role="alert">
-          <span>¿Eliminar {{ sectionName(s) }} y su contenido? No se puede deshacer.</span>
-          <button type="button" class="editor__delete editor__delete--sure" (click)="remove()" [disabled]="saving()">
-            Sí, eliminar
-          </button>
-          <button type="button" class="editor__cancel" (click)="confirmingDelete.set(false)" [disabled]="saving()">
-            Cancelar
-          </button>
-        </div>
-      } @else {
-        <button type="button" class="editor__delete" (click)="confirmingDelete.set(true)" [disabled]="saving()">
-          Eliminar sección
-        </button>
-      }
-      <button
-        class="editor__save"
-        (click)="save()"
-        [disabled]="saving() || !!jsonError()"
-      >
-        @if (saving()) { Guardando… }
-        @else if (saved()) { ✓ Guardado }
-        @else { Guardar cambios }
+    @if (confirmingDelete()) {
+      <div class="editor__confirm" role="alert">
+        <span>¿Eliminar {{ sectionName(s) }} y su contenido? No se puede deshacer.</span>
+        <button type="button" class="btn btn--sure" (click)="remove()" [disabled]="saving()">Sí, eliminar</button>
+        <button type="button" class="btn" (click)="confirmingDelete.set(false)" [disabled]="saving()">Cancelar</button>
+      </div>
+    } @else {
+      <button type="button" class="btn btn--danger" (click)="confirmingDelete.set(true)" [disabled]="saving()">
+        Eliminar sección
       </button>
-    </div>
+    }
   </div>
 } @else {
-  <div class="editor__loading">Buscando la sección… Si no aparece, es que fue eliminada.</div>
+  <p class="editor__empty">Buscando la sección… Si no aparece, es que fue eliminada.</p>
 }
+
+<ng-template #button let-b let-id="id" let-change="change">
+  <div class="row">
+    <div class="field">
+      <label [for]="'bl' + id">Botón <small>(opcional)</small></label>
+      <input [id]="'bl' + id" type="text" placeholder="Más información" [ngModel]="b.button_label" (ngModelChange)="change(b, { button_label: $event })" />
+    </div>
+    <div class="field">
+      <label [for]="'bh' + id">¿A dónde lleva el botón?</label>
+      <input [id]="'bh' + id" type="text" placeholder="www.iglesia.cl, un correo o un teléfono" [ngModel]="b.button_href" (ngModelChange)="change(b, { button_href: $event })" />
+    </div>
+  </div>
+</ng-template>

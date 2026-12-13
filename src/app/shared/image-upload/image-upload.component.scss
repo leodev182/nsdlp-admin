@@ -2,7 +2,7 @@
 
 .upload__preview {
   position: relative;
-  aspect-ratio: 16 / 7;
+  aspect-ratio: var(--upload-ratio, 16 / 7);
   border-radius: 8px;
   overflow: hidden;
   background: #e2e8f0;
@@ -36,6 +36,7 @@
 
 .upload__btn {
   display: inline-block;
+  margin-right: 0.5rem;
   padding: 0.55rem 1rem;
   border-radius: 6px;
   background: #1b2e4a;
@@ -44,12 +45,26 @@
   font-weight: 600;
   cursor: pointer;
 
-  input { display: none; }
+  /* Invisible pero alcanzable con el teclado. */
+  position: relative;
+  input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: inherit; }
+  &:focus-within { outline: 2px solid #c9a84c; outline-offset: 2px; }
 
   &.disabled {
     opacity: 0.6;
     cursor: not-allowed;
   }
+}
+
+.upload__remove {
+  margin-top: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #475569;
+  font-size: 0.875rem;
+  cursor: pointer;
 }
 
 .upload__hint {

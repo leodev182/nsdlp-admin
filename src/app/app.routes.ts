@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { unsavedGuard } from './core/services/unsaved.service';
 
 export const routes: Routes = [
   {
@@ -30,6 +31,7 @@ export const routes: Routes = [
       },
       {
         path: 'sections/:id',
+        canDeactivate: [unsavedGuard],
         loadComponent: () =>
           import('./features/sections/section-editor.component').then(m => m.SectionEditorComponent),
       },

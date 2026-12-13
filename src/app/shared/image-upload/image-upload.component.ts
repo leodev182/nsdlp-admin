@@ -16,10 +16,16 @@ export class ImageUploadComponent {
   publicId = input<string>('');
   /** Texto alternativo, solo para la vista previa. */
   alt = input<string>('');
+  /** Permite elegir varias fotos a la vez (sin vista previa); emite una vez por cada una. */
+  multiple = input(false);
+  /** Muestra el botón para dejar el campo sin imagen. */
+  removable = input(false);
+  removed = output<void>();
   /** Emite el public_id de la imagen recién subida. */
   uploaded = output<string>();
 
   uploading = signal(false);
+  progress = signal('');
   error = signal('');
   readonly maxMb = MAX_IMAGE_MB;
 
@@ -31,19 +37,24 @@ export class ImageUploadComponent {
 
   async onFile(event: Event) {
     const inputEl = event.target as HTMLInputElement;
-    const file = inputEl.files?.[0];
+    const files = [...(inputEl.files ?? [])];
     inputEl.value = '';
-    if (!file) return;
+    if (!files.length) return;
 
     this.uploading.set(true);
     this.error.set('');
-    try {
-      const img = await this.media.uploadImage(file);
-      this.uploaded.emit(img.publicId);
-    } catch (err: unknown) {
-      this.error.set(err instanceof Error ? err.message : 'No se pudo subir la imagen.');
-    } finally {
-      this.uploading.set(false);
+    const errors: string[] = [];
+    for (const [i, file] of files.entries()) {
+      this.progress.set(files.length > 1 ? `Subiendo foto ${i + 1} de ${files.length}…` : 'Subiendo…');
+      try {
+        const img = await this.media.uploadImage(file);
+        this.uploaded.emit(img.publicId);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'No se pudo subir la imagen.';
+        errors.push(files.length > 1 ? `${file.name}: ${message}` : message);
+      }
     }
+    this.error.set(errors.join(' '));
+    this.uploading.set(false);
   }
 }

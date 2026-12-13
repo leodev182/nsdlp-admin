@@ -1,0 +1,72 @@
+:host { display: block; }
+
+.rt {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+
+  &:focus-within { border-color: #c9a84c; box-shadow: 0 0 0 2px rgb(201 168 76 / 0.35); }
+
+  button {
+    min-height: 2.25rem;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    font-size: 0.875rem;
+    color: #1b2e4a;
+    cursor: pointer;
+
+    &:hover:not(:disabled) { background: #e2e8f0; }
+    &:focus-visible { outline: 2px solid #1b2e4a; }
+    &:disabled { opacity: 0.4; cursor: default; }
+    &.on { background: #1b2e4a; color: #fff; }
+  }
+}
+
+.rt__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  padding: 0.35rem;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.rt__gap { margin-left: auto; }
+
+.rt__link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  background: #fffdf6;
+  border-bottom: 1px solid #e2e8f0;
+
+  input {
+    flex: 1 1 220px;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95rem;
+  }
+
+  p { flex-basis: 100%; font-size: 0.85rem; color: #dc2626; }
+
+  .rt__apply { background: #1b2e4a; color: #fff; }
+  .rt__apply:hover:not(:disabled) { background: #2b4365; }
+}
+
+.rt__host ::ng-deep .tiptap {
+  min-height: 8rem;
+  padding: 0.8rem 1rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  outline: none;
+  overflow-wrap: anywhere;
+
+  p + p, p + ul, p + ol, ul + p, ol + p { margin-top: 0.7rem; }
+  ul, ol { padding-left: 1.5rem; }
+  a { color: #8a6d1d; text-decoration: underline; }
+}
