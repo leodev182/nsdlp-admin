@@ -3,7 +3,7 @@
     <h2 class="editor__title">{{ sectionName(s) }}</h2>
     <span class="editor__type">{{ sectionTypeLabel(s) }}</span>
     <span class="editor__badge" [class.on]="s.enabled">{{ s.enabled ? 'Se ve en la web' : 'Oculta' }}</span>
-    <button type="button" class="btn" (click)="toggle(!s.enabled)" [disabled]="saving()">
+    <button type="button" class="btn" (click)="s.enabled ? hide() : save(true)" [disabled]="saving()">
       {{ s.enabled ? 'Ocultar' : 'Mostrar en la web' }}
     </button>
   </div>
@@ -167,15 +167,26 @@
     @if (error()) {
       <p class="editor__error" role="alert">{{ error() }}</p>
     }
-    <button type="button" class="editor__save" (click)="save()" [disabled]="saving() || !dirty()">
-      {{ saving() ? 'Un momento…' : 'Guardar cambios' }}
-    </button>
+    @if (s.enabled) {
+      <button type="button" class="editor__save" (click)="save()" [disabled]="saving() || !dirty()">
+        {{ saving() ? 'Un momento…' : 'Guardar cambios' }}
+      </button>
+    } @else {
+      <button type="button" class="editor__save" (click)="save(true)" [disabled]="saving()">
+        {{ saving() ? 'Un momento…' : dirty() ? 'Guardar y mostrar en la web' : 'Mostrar en la web' }}
+      </button>
+      <button type="button" class="editor__save editor__save--quiet" (click)="save()" [disabled]="saving() || !dirty()">
+        Guardar sin mostrar
+      </button>
+    }
     <span role="status">
       @if (dirty()) {
         Tienes cambios sin guardar.
       } @else if (saved()) {
         <span class="ok">✓ Guardado.</span>
         {{ s.enabled ? 'En menos de un minuto se ve en la web.' : 'La sección sigue oculta: presiona «Mostrar en la web» cuando esté lista.' }}
+      } @else if (!s.enabled) {
+        Esta sección está oculta: todavía no se ve en la web.
       }
     </span>
   </div>

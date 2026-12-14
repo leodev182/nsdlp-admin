@@ -85,8 +85,9 @@ export class SectionsService {
     this.replace(await this.pb.pb.collection('sections').update<Section>(id, { enabled }));
   }
 
-  async updateContent(id: string, content: Record<string, unknown>): Promise<void> {
-    this.replace(await this.pb.pb.collection('sections').update<Section>(id, { content }));
+  /** Guarda el contenido y, con `show`, además la muestra en la web. */
+  async updateContent(id: string, content: Record<string, unknown>, show = false): Promise<void> {
+    this.replace(await this.pb.pb.collection('sections').update<Section>(id, show ? { content, enabled: true } : { content }));
   }
 
   private replace(section: Section) {

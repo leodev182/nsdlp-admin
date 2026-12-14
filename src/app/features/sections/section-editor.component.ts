@@ -140,33 +140,25 @@ export class SectionEditorComponent {
     this.patch({ items: this.form().items.filter(i => i.key !== item.key) });
   }
 
-  async save() {
+  /** Guarda; con `show`, además la muestra en la web si tiene todo lo necesario. */
+  async save(show = false) {
     const section = this.section();
     if (!section) return;
-    const message = problem(this.form(), this.kind()) || galleryProblem(this.form(), section.type, section.enabled);
+    const message = problem(this.form(), this.kind()) || galleryProblem(this.form(), section.type, show || section.enabled);
     if (message) {
       this.error.set(message);
       return;
     }
     await this.run('No se pudo guardar. Revisa tu conexión e intenta de nuevo; lo que escribiste sigue aquí.', async () => {
       const content = toContent(this.form(), this.kind());
-      await this.sectionsService.updateContent(this.id(), content);
+      await this.sectionsService.updateContent(this.id(), content, show);
       this.savedJson.set(JSON.stringify(content));
       this.saved.set(true);
     });
   }
 
-  async toggle(enabled: boolean) {
-    const section = this.section();
-    if (enabled && section && inGallery(section)) {
-      // Se muestra lo que está guardado, no lo que falta guardar.
-      const message = this.dirty() ? 'Guarda los cambios antes de mostrarla en la web.' : galleryProblem(this.form(), section.type, true);
-      if (message) {
-        this.error.set(message);
-        return;
-      }
-    }
-    await this.run('No se pudo cambiar. Intenta de nuevo.', () => this.sectionsService.toggle(this.id(), enabled));
+  async hide() {
+    await this.run('No se pudo ocultar. Intenta de nuevo.', () => this.sectionsService.toggle(this.id(), false));
   }
 
   async move(select: HTMLSelectElement) {
