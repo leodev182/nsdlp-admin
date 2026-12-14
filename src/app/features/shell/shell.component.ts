@@ -16,10 +16,11 @@ import { UnsavedService } from '../../core/services/unsaved.service';
 export class ShellComponent implements OnInit {
   loading = signal(true);
   sidebarOpen = signal(false);
-  galleryOpen = signal(false);
 
   readonly sectionName = sectionName;
   readonly sectionTypeLabel = sectionTypeLabel;
+
+  readonly pages;
 
   readonly navLinks = [
     { label: 'Administradores', icon: '👤', route: '/admin/administradores' },
@@ -30,14 +31,20 @@ export class ShellComponent implements OnInit {
     public sectionsService: SectionsService,
     private router: Router,
     private unsaved: UnsavedService,
-  ) {}
+  ) {
+    this.pages = [
+      { id: 'inicio', label: 'Página principal', icon: '🏠', create: '/admin/sections/nueva', sections: sectionsService.homeSections, open: signal(true) },
+      { id: 'galeria', label: 'Galería', icon: '📷', create: '/admin/galeria/nueva', sections: sectionsService.gallerySections, open: signal(false) },
+    ];
+  }
 
   async ngOnInit() {
     try {
       await this.sectionsService.load();
-      // Al entrar directo a algo de la Galería, su menú aparece abierto.
+      // Al entrar directo a algo de la Galería, se abre su menú en vez del de la página principal.
       const url = this.router.url;
-      this.galleryOpen.set(url.includes('/galeria/') || this.sectionsService.gallerySections().some(s => url.includes(s.id)));
+      const inGallery = url.includes('/galeria/') || this.sectionsService.gallerySections().some(s => url.includes(s.id));
+      for (const page of this.pages) page.open.set((page.id === 'galeria') === inGallery);
     } finally {
       this.loading.set(false);
     }

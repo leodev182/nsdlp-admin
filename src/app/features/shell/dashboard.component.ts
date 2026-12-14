@@ -9,7 +9,7 @@ import { PbService } from '../../core/services/pb.service';
   template: `
     <div class="dashboard">
       <h2 class="dashboard__title">Bienvenido, {{ pb.currentAdmin?.name || pb.currentAdmin?.email }}</h2>
-      <p class="dashboard__hint">Elige una sección del menú para editarla, o crea una con «+ Nueva sección».</p>
+      <p class="dashboard__hint">En el menú, abre la página que quieres cambiar y elige una sección, o crea una con «+ Nueva sección».</p>
     </div>
   `,
   styles: [`
