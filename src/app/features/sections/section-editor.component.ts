@@ -94,12 +94,30 @@ export class SectionEditorComponent {
     return { image: image.publicId, width: image.width, height: image.height };
   }
 
-  /** Proporción del recorte en la web ("4:3"); '' fuera de la Galería. */
+  /** Proporción del recorte en la web ("4:3"); '' si se muestra completa. */
   ratio(index: number): string {
     const layout = this.layout();
-    if (!layout) return '';
+    if (!layout?.height) return '';
     const { width, height } = photoSize(layout, index);
     return `${width}:${height}`;
+  }
+
+  /** Forma del recuadro de la foto: la del recorte, o la propia si no se recorta. */
+  previewRatio(item: SectionItem, index: number): string | null {
+    if (!this.layout()) return null;
+    return this.ratio(index).replace(':', ' / ') || (item.width && item.height ? `${item.width} / ${item.height}` : null);
+  }
+
+  /** Qué lugar ocupa la foto, cuando importa el orden. */
+  photoNote(index: number): string {
+    switch (this.layout()?.value) {
+      case 'galeria_mosaico':
+        return index === 0 ? 'Esta es la foto grande.' : '';
+      case 'galeria_antes_despues':
+        return index === 0 ? 'Foto del antes' : 'Foto del después';
+      default:
+        return '';
+    }
   }
 
   /** La foto es tan chica que habría que agrandarla mucho para llenar su espacio. */

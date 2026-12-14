@@ -6,88 +6,124 @@
 
 <fieldset class="create__types" [disabled]="saving()">
   <legend>{{ gallery() ? '¿Cómo quieres mostrar las fotos?' : '¿Qué tipo de sección quieres?' }}</legend>
-  @for (t of types(); track t.value) {
-    <label class="type" [class.type--on]="type() === t.value">
-      <input
-        type="radio"
-        name="type"
-        class="type__radio"
-        [value]="t.value"
-        [checked]="type() === t.value"
-        (change)="type.set(t.value)"
-      />
-      <svg class="type__sketch" viewBox="0 0 120 70" aria-hidden="true">
-        @switch (t.value) {
-          @case ('texto') {
-            <rect class="dark" x="30" y="12" width="60" height="8" rx="2" />
-            <rect x="15" y="30" width="90" height="5" rx="2" />
-            <rect x="15" y="41" width="90" height="5" rx="2" />
-            <rect x="15" y="52" width="60" height="5" rx="2" />
-          }
-          @case ('texto_imagen') {
-            <rect class="dark" x="10" y="14" width="40" height="7" rx="2" />
-            <rect x="10" y="29" width="46" height="5" rx="2" />
-            <rect x="10" y="40" width="46" height="5" rx="2" />
-            <rect x="10" y="51" width="30" height="5" rx="2" />
-            <rect class="img" x="66" y="12" width="44" height="46" rx="3" />
-          }
-          @case ('tarjetas_verticales') {
-            @for (x of [8, 45, 82]; track x) {
-              <rect class="img" [attr.x]="x" y="10" width="30" height="26" rx="3" />
-              <rect class="dark" [attr.x]="x" y="41" width="24" height="5" rx="2" />
-              <rect [attr.x]="x" y="50" width="30" height="4" rx="2" />
-              <rect [attr.x]="x" y="57" width="20" height="4" rx="2" />
+  @for (g of groups(); track g.name) {
+    @if (g.name) {
+      <h3 class="create__group">{{ g.name }}</h3>
+    }
+    <div class="create__grid">
+      @for (t of g.types; track t.value) {
+        <label class="type" [class.type--on]="type() === t.value">
+          <input
+            type="radio"
+            name="type"
+            class="type__radio"
+            [value]="t.value"
+            [checked]="type() === t.value"
+            (change)="type.set(t.value)"
+          />
+          <svg class="type__sketch" viewBox="0 0 120 70" aria-hidden="true">
+            @switch (t.value) {
+              @case ('texto') {
+                <rect class="dark" x="30" y="12" width="60" height="8" rx="2" />
+                <rect x="15" y="30" width="90" height="5" rx="2" />
+                <rect x="15" y="41" width="90" height="5" rx="2" />
+                <rect x="15" y="52" width="60" height="5" rx="2" />
+              }
+              @case ('texto_imagen') {
+                <rect class="dark" x="10" y="14" width="40" height="7" rx="2" />
+                <rect x="10" y="29" width="46" height="5" rx="2" />
+                <rect x="10" y="40" width="46" height="5" rx="2" />
+                <rect x="10" y="51" width="30" height="5" rx="2" />
+                <rect class="img" x="66" y="12" width="44" height="46" rx="3" />
+              }
+              @case ('tarjetas_verticales') {
+                @for (x of [8, 45, 82]; track x) {
+                  <rect class="img" [attr.x]="x" y="10" width="30" height="26" rx="3" />
+                  <rect class="dark" [attr.x]="x" y="41" width="24" height="5" rx="2" />
+                  <rect [attr.x]="x" y="50" width="30" height="4" rx="2" />
+                  <rect [attr.x]="x" y="57" width="20" height="4" rx="2" />
+                }
+              }
+              @case ('tarjetas_horizontales') {
+                @for (y of [8, 39]; track y) {
+                  <rect class="img" x="10" [attr.y]="y" width="36" height="24" rx="3" />
+                  <rect class="dark" x="53" [attr.y]="y + 2" width="34" height="5" rx="2" />
+                  <rect x="53" [attr.y]="y + 11" width="57" height="4" rx="2" />
+                  <rect x="53" [attr.y]="y + 18" width="44" height="4" rx="2" />
+                }
+              }
+              @case ('galeria_muro') {
+                @for (r of [[10, 10, 38, 24], [51, 10, 18, 24], [72, 10, 38, 24], [10, 37, 18, 24], [31, 37, 38, 24], [72, 37, 18, 24], [93, 37, 17, 24]]; track $index) {
+                  <rect class="img" [attr.x]="r[0]" [attr.y]="r[1]" [attr.width]="r[2]" [attr.height]="r[3]" />
+                }
+              }
+              @case ('galeria_panoramica') {
+                <rect class="dark" x="10" y="10" width="36" height="6" rx="2" />
+                <rect class="img" x="0" y="22" width="120" height="38" />
+              }
+              @case ('galeria_antes_despues') {
+                <rect class="img" x="14" y="10" width="46" height="50" />
+                <rect x="60" y="10" width="46" height="50" />
+                <rect class="dark" x="59" y="10" width="2" height="50" />
+                <circle class="dark" cx="60" cy="35" r="7" />
+              }
+              @case ('galeria_album') {
+                @for (x of [9, 45, 81]; track x) {
+                  <rect class="img" [attr.x]="x" y="12" width="30" height="30" />
+                  <rect class="dark" [attr.x]="x + 4" y="48" width="22" height="3" rx="1" />
+                  <rect [attr.x]="x + 8" y="54" width="14" height="3" rx="1" />
+                }
+              }
+              @case ('galeria_relato') {
+                <rect class="img" x="10" y="8" width="48" height="26" />
+                <rect class="img" x="62" y="37" width="48" height="26" />
+                @for (p of [[64, 13], [64, 20], [64, 27], [12, 42], [12, 49], [12, 56]]; track $index) {
+                  <rect [attr.x]="p[0]" [attr.y]="p[1]" width="40" height="4" rx="2" />
+                }
+              }
+              @case ('galeria_cuadrada') {
+                @for (x of [12, 37, 62, 87]; track x) {
+                  <rect class="img" [attr.x]="x" y="11" width="22" height="22" />
+                  <rect class="img" [attr.x]="x" y="36" width="22" height="22" />
+                }
+              }
+              @case ('galeria_mosaico') {
+                <rect class="img" x="10" y="12" width="50" height="46" />
+                @for (x of [63, 88]; track x) {
+                  <rect class="img" [attr.x]="x" y="12" width="22" height="21.5" />
+                  <rect class="img" [attr.x]="x" y="36.5" width="22" height="21.5" />
+                }
+              }
+              @case ('galeria_retratos') {
+                @for (x of [9, 35, 61, 87]; track x) {
+                  <rect class="img" [attr.x]="x" y="18" width="24" height="34" />
+                }
+              }
+              @case ('galeria')
+              @case ('galeria_cuadricula') {
+                @for (x of [10, 45, 80]; track x) {
+                  <rect class="img" [attr.x]="x" y="8" width="30" height="25" rx="3" />
+                  <rect class="img" [attr.x]="x" y="38" width="30" height="25" rx="3" />
+                }
+              }
+              @case ('carrusel')
+              @case ('galeria_carrusel') {
+                <rect class="img" x="24" y="8" width="72" height="44" rx="3" />
+                <path class="arrow" d="M15 24l-6 6 6 6M105 24l6 6-6 6" />
+                <circle class="dark" cx="52" cy="61" r="2.5" />
+                <circle cx="60" cy="61" r="2.5" />
+                <circle cx="68" cy="61" r="2.5" />
+              }
             }
+          </svg>
+          <span class="type__label">{{ t.label }}</span>
+          <span class="type__hint">{{ t.hint }}</span>
+          @if (gallery()) {
+            <span class="type__hint">{{ specs(t) }}</span>
           }
-          @case ('tarjetas_horizontales') {
-            @for (y of [8, 39]; track y) {
-              <rect class="img" x="10" [attr.y]="y" width="36" height="24" rx="3" />
-              <rect class="dark" x="53" [attr.y]="y + 2" width="34" height="5" rx="2" />
-              <rect x="53" [attr.y]="y + 11" width="57" height="4" rx="2" />
-              <rect x="53" [attr.y]="y + 18" width="44" height="4" rx="2" />
-            }
-          }
-          @case ('galeria_cuadrada') {
-            @for (x of [12, 37, 62, 87]; track x) {
-              <rect class="img" [attr.x]="x" y="11" width="22" height="22" />
-              <rect class="img" [attr.x]="x" y="36" width="22" height="22" />
-            }
-          }
-          @case ('galeria_mosaico') {
-            <rect class="img" x="10" y="12" width="50" height="46" />
-            @for (x of [63, 88]; track x) {
-              <rect class="img" [attr.x]="x" y="12" width="22" height="21.5" />
-              <rect class="img" [attr.x]="x" y="36.5" width="22" height="21.5" />
-            }
-          }
-          @case ('galeria_retratos') {
-            @for (x of [9, 35, 61, 87]; track x) {
-              <rect class="img" [attr.x]="x" y="18" width="24" height="34" />
-            }
-          }
-          @case ('galeria')
-          @case ('galeria_cuadricula') {
-            @for (x of [10, 45, 80]; track x) {
-              <rect class="img" [attr.x]="x" y="8" width="30" height="25" rx="3" />
-              <rect class="img" [attr.x]="x" y="38" width="30" height="25" rx="3" />
-            }
-          }
-          @case ('carrusel')
-          @case ('galeria_carrusel') {
-            <rect class="img" x="24" y="8" width="72" height="44" rx="3" />
-            <path class="arrow" d="M15 24l-6 6 6 6M105 24l6 6-6 6" />
-            <circle class="dark" cx="52" cy="61" r="2.5" />
-            <circle cx="60" cy="61" r="2.5" />
-            <circle cx="68" cy="61" r="2.5" />
-          }
-        }
-      </svg>
-      <span class="type__label">{{ t.label }}</span>
-      <span class="type__hint">{{ t.hint }}</span>
-      @if (gallery()) {
-        <span class="type__hint">{{ specs(t) }}</span>
+        </label>
       }
-    </label>
+    </div>
   }
 </fieldset>
 

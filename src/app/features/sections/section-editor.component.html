@@ -103,7 +103,7 @@
     @if (layout(); as l) {
       <div class="photos__head">
         <h3>Fotos: {{ form().items.length }} de {{ l.max }}</h3>
-        <p>Lleva {{ photoRange(l) }}. Se recortan solas a {{ l.width }} × {{ l.height }}; aquí las ves como quedan en la web.</p>
+        <p>Lleva {{ photoRange(l) }}. @if (l.height) { Se recortan solas a {{ l.width }} × {{ l.height }}; aquí las ves como quedan en la web. } @else { No se recortan: cada una conserva su forma. }</p>
       </div>
     }
     <div class="photos">
@@ -115,14 +115,27 @@
             [alt]="item.alt"
             [ratio]="ratio(i)"
             [tag]="layout() ? 'galeria' : ''"
-            [style.--upload-ratio]="layout() ? ratio(i).replace(':', ' / ') : null"
+            [centered]="layout()?.value === 'galeria_antes_despues'"
+            [style.--upload-ratio]="previewRatio(item, i)"
             (uploadedImage)="patchItem(item.key, photoItem($event))"
           />
-          @if (layout()?.value === 'galeria_mosaico' && first) {
-            <p class="photo__note">Esta es la foto grande.</p>
+          @if (photoNote(i); as note) {
+            <p class="photo__note">{{ note }}</p>
           }
           @if (tooSmall(item, i)) {
             <p class="photo__note photo__note--warn">Esta foto es chica y puede verse borrosa.</p>
+          }
+          @if (layout()?.textWords; as max) {
+            <div class="field">
+              <label [for]="'x' + item.key">{{ layout()?.value === 'galeria_album' ? 'Texto debajo de la foto' : 'Texto al lado de la foto' }}</label>
+              <textarea
+                [id]="'x' + item.key"
+                [rows]="max > 20 ? 5 : 2"
+                [ngModel]="item.text"
+                (ngModelChange)="patchItem(item.key, { text: $event })"
+              ></textarea>
+              <p class="count" [class.count--over]="countWords(item.text) > max">{{ countWords(item.text) }} de {{ max }} palabras</p>
+            </div>
           }
           <div class="field">
             <label [for]="'a' + item.key">¿Qué se ve en la foto?</label>

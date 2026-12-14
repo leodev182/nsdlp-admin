@@ -1,7 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ClientResponseError } from 'pocketbase';
-import { GALLERY_TYPES, GalleryLayout, photoRange } from '../../core/gallery-types';
+import { GALLERY_GROUPS, GALLERY_TYPES, GalleryLayout, photoRange } from '../../core/gallery-types';
 import {
   SECTION_TYPES,
   SectionType,
@@ -19,8 +19,11 @@ import {
 export class SectionCreateComponent {
   /** Desde la ruta: crea en la página Galería en vez de la portada. */
   readonly gallery = input(false);
-  readonly types = computed<readonly { value: SectionType; label: string; hint: string }[]>(() =>
-    this.gallery() ? GALLERY_TYPES : SECTION_TYPES,
+  /** La portada tiene un solo grupo, sin nombre. */
+  readonly groups = computed<{ name: string; types: readonly { value: SectionType; label: string; hint: string }[] }[]>(() =>
+    this.gallery()
+      ? GALLERY_GROUPS.map(name => ({ name, types: GALLERY_TYPES.filter(t => t.group === name) }))
+      : [{ name: '', types: SECTION_TYPES }],
   );
   private readonly siblings = computed(() =>
     this.gallery() ? this.sectionsService.gallerySections() : this.sectionsService.homeSections(),
@@ -50,7 +53,8 @@ export class SectionCreateComponent {
   /** "3 a 10 fotos de 1600 × 900", solo en Galería. */
   specs(type: unknown): string {
     const layout = type as GalleryLayout;
-    return this.gallery() ? `${photoRange(layout)} de ${layout.width} × ${layout.height}` : '';
+    if (!this.gallery()) return '';
+    return photoRange(layout) + (layout.height ? ` de ${layout.width} × ${layout.height}` : ', sin recorte');
   }
 
   choosePosition(value: string) {

@@ -59,12 +59,27 @@ export class MediaService {
     if (!res.ok || !data.public_id) {
       throw new Error(data?.error?.message ?? 'No se pudo subir la imagen.');
     }
-    return { publicId: data.public_id, url: data.secure_url, width: data.width, height: data.height };
+    return { publicId: data.public_id, url: data.secure_url, ...((await this.measure(file)) ?? { width: data.width, height: data.height }) };
+  }
+
+  /**
+   * Medidas de la foto ya derecha. Las del celular suelen venir "acostadas" con una marca de giro,
+   * y Cloudinary informa las medidas sin girar. Null si el navegador no sabe abrir el formato.
+   */
+  private async measure(file: File): Promise<{ width: number; height: number } | null> {
+    try {
+      const bitmap = await createImageBitmap(file);
+      const { width, height } = bitmap;
+      bitmap.close();
+      return { width, height };
+    } catch {
+      return null;
+    }
   }
 
   /** URL optimizada para vista previa. Con `ratio` ("4:3") muestra el mismo recorte que la web. */
-  imageUrl(publicId: string, width = 800, ratio = ''): string {
-    const crop = ratio ? `c_fill,g_auto,ar_${ratio}` : 'c_limit';
+  imageUrl(publicId: string, width = 800, ratio = '', centered = false): string {
+    const crop = ratio ? `c_fill,${centered ? 'g_center' : 'g_auto'},ar_${ratio}` : 'c_limit';
     return `https://res.cloudinary.com/${environment.cloudinaryCloudName}/image/upload/f_auto,q_auto,${crop},w_${width}/${publicId}`;
   }
 }

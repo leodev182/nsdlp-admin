@@ -101,7 +101,7 @@ export function toContent(form: SectionForm, kind: SectionKind): Record<string, 
       return {
         title,
         subtitle: form.subtitle.trim(),
-        items: form.items.map(i => ({ image: i.image, alt: i.alt.trim(), width: i.width, height: i.height })),
+        items: form.items.map(i => ({ image: i.image, alt: i.alt.trim(), text: i.text.trim(), width: i.width, height: i.height })),
       };
   }
 }
@@ -133,6 +133,9 @@ export function galleryProblem(form: SectionForm, type: SectionType, visible: bo
   if (!layout) return '';
   if (countWords(form.title) > MAX_TITLE_WORDS) return `El título puede tener hasta ${MAX_TITLE_WORDS} palabras.`;
   if (countWords(form.subtitle) > MAX_SUBTITLE_WORDS) return `El subtítulo puede tener hasta ${MAX_SUBTITLE_WORDS} palabras.`;
+  const maxWords = layout.textWords ?? 0;
+  const long = form.items.findIndex(i => countWords(i.text) > maxWords);
+  if (long >= 0) return `El texto de la foto ${long + 1} puede tener hasta ${maxWords} palabras.`;
   if (!visible) return '';
   if (!form.title.trim()) return 'Para que se vea en la web le falta el título.';
   const missing = layout.min - form.items.length;

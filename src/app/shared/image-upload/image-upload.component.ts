@@ -22,6 +22,8 @@ export class ImageUploadComponent {
   room = input(Infinity);
   /** Proporción del recorte en la web, p. ej. "4:3"; '' muestra la foto completa. */
   ratio = input('');
+  /** Recorta al centro en vez de buscar las caras. */
+  centered = input(false);
   /** Etiqueta con la que se guarda en Cloudinary. */
   tag = input('');
   /** Muestra el botón para dejar el campo sin imagen. */
@@ -40,7 +42,7 @@ export class ImageUploadComponent {
   constructor(private media: MediaService) {}
 
   previewUrl(): string {
-    return this.publicId() ? this.media.imageUrl(this.publicId(), 900, this.ratio()) : '';
+    return this.publicId() ? this.media.imageUrl(this.publicId(), 900, this.ratio(), this.centered()) : '';
   }
 
   async onFile(event: Event) {
