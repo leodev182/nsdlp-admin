@@ -8,6 +8,6 @@ export class AdminsService {
   constructor(private pb: PbService) {}
 
   async getAll(): Promise<AdminRecord[]> {
-    return this.pb.pb.collection('admins').getFullList<AdminRecord>({ sort: 'created' });
+    return this.pb.pb.collection('admins').getFullList<AdminRecord>({ sort: 'name' });
   }
 }

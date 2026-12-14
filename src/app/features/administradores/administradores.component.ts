@@ -11,6 +11,7 @@ import { AdminRecord, PbService } from '../../core/services/pb.service';
 export class AdministradoresComponent implements OnInit {
   admins = signal<AdminRecord[]>([]);
   loading = signal(true);
+  failed = signal(false);
 
   constructor(
     private adminsService: AdminsService,
@@ -20,6 +21,8 @@ export class AdministradoresComponent implements OnInit {
   async ngOnInit() {
     try {
       this.admins.set(await this.adminsService.getAll());
+    } catch {
+      this.failed.set(true);
     } finally {
       this.loading.set(false);
     }

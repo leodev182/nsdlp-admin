@@ -8,6 +8,8 @@
 
     @if (loading()) {
       <p class="admins__loading">Cargando…</p>
+    } @else if (failed()) {
+      <p class="admins__empty" role="alert">No se pudo cargar la lista. Recarga la página para intentarlo de nuevo.</p>
     } @else if (admins().length === 0) {
       <p class="admins__empty">No hay administradores registrados.</p>
     } @else {
@@ -15,8 +17,9 @@
         @for (admin of admins(); track admin.id) {
           <li class="admins__row">
             <div class="admins__info">
-              <p class="admins__email">{{ admin.email }}</p>
-              @if (admin.name) {
+              <!-- El servidor omite el correo de quien lo tiene privado -->
+              <p class="admins__email">{{ admin.email || admin.name || 'Sin nombre' }}</p>
+              @if (admin.email && admin.name) {
                 <p class="admins__name">{{ admin.name }}</p>
               }
             </div>
