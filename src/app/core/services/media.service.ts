@@ -6,6 +6,8 @@ interface UploadSignature {
   cloudName: string;
   apiKey: string;
   folder: string;
+  /** Etiqueta en Cloudinary; '' si no lleva. */
+  tags?: string;
   timestamp: number;
   signature: string;
 }
@@ -28,7 +30,7 @@ export const MAX_IMAGE_MB = 10;
 export class MediaService {
   constructor(private pb: PbService) {}
 
-  async uploadImage(file: File): Promise<UploadedImage> {
+  async uploadImage(file: File, tag = ''): Promise<UploadedImage> {
     if (!file.type.startsWith('image/')) {
       throw new Error('El archivo no es una imagen.');
     }
@@ -38,6 +40,7 @@ export class MediaService {
 
     const sig = await this.pb.pb.send<UploadSignature>('/api/nsdlp/cloudinary-signature', {
       method: 'POST',
+      body: { tag },
     });
 
     const form = new FormData();
@@ -45,6 +48,7 @@ export class MediaService {
     form.append('api_key', sig.apiKey);
     form.append('timestamp', String(sig.timestamp));
     form.append('folder', sig.folder);
+    if (sig.tags) form.append('tags', sig.tags);
     form.append('signature', sig.signature);
 
     const res = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloudName}/image/upload`, {
@@ -58,8 +62,9 @@ export class MediaService {
     return { publicId: data.public_id, url: data.secure_url, width: data.width, height: data.height };
   }
 
-  /** URL optimizada (formato y calidad automáticos) para vista previa. */
-  imageUrl(publicId: string, width = 800): string {
-    return `https://res.cloudinary.com/${environment.cloudinaryCloudName}/image/upload/f_auto,q_auto,c_limit,w_${width}/${publicId}`;
+  /** URL optimizada para vista previa. Con `ratio` ("4:3") muestra el mismo recorte que la web. */
+  imageUrl(publicId: string, width = 800, ratio = ''): string {
+    const crop = ratio ? `c_fill,g_auto,ar_${ratio}` : 'c_limit';
+    return `https://res.cloudinary.com/${environment.cloudinaryCloudName}/image/upload/f_auto,q_auto,${crop},w_${width}/${publicId}`;
   }
 }

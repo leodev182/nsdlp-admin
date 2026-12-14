@@ -30,6 +30,12 @@ export const routes: Routes = [
           import('./features/sections/section-create.component').then(m => m.SectionCreateComponent),
       },
       {
+        path: 'galeria/nueva',
+        data: { gallery: true },
+        loadComponent: () =>
+          import('./features/sections/section-create.component').then(m => m.SectionCreateComponent),
+      },
+      {
         path: 'sections/:id',
         canDeactivate: [unsavedGuard],
         loadComponent: () =>

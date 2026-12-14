@@ -1,6 +1,7 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 import { PbService } from './pb.service';
 import { RecordModel } from 'pocketbase';
+import { GalleryType, galleryLayout } from '../gallery-types';
 
 export type SectionType =
   | 'texto'
@@ -8,9 +9,10 @@ export type SectionType =
   | 'tarjetas_verticales'
   | 'tarjetas_horizontales'
   | 'galeria'
-  | 'carrusel';
+  | 'carrusel'
+  | GalleryType;
 
-/** Catálogo de tipos (debe coincidir con el campo `type` de la colección `sections`). */
+/** Tipos de la portada (debe coincidir con el campo `type` de la colección `sections`). */
 export const SECTION_TYPES: readonly { value: SectionType; label: string; hint: string }[] = [
   { value: 'texto', label: 'Texto', hint: 'Título y párrafos' },
   { value: 'texto_imagen', label: 'Texto + imagen', hint: 'Texto con una imagen al lado' },
@@ -34,7 +36,12 @@ export function sectionName(section: Section): string {
 }
 
 export function sectionTypeLabel(section: Section): string {
-  return SECTION_TYPES.find(t => t.value === section.type)?.label ?? section.type;
+  return (SECTION_TYPES.find(t => t.value === section.type) ?? galleryLayout(section.type))?.label ?? section.type;
+}
+
+/** El tipo define la página: Galería o portada. */
+export function inGallery(section: Section): boolean {
+  return !!galleryLayout(section.type);
 }
 
 @Injectable({ providedIn: 'root' })
@@ -42,6 +49,9 @@ export class SectionsService {
   private readonly _sections = signal<Section[]>([]);
   /** Lista ordenada por puesto, compartida por el menú y los editores. */
   readonly sections = this._sections.asReadonly();
+  /** Cada página numera sus secciones por separado. */
+  readonly homeSections = computed(() => this._sections().filter(s => !inGallery(s)));
+  readonly gallerySections = computed(() => this._sections().filter(inGallery));
 
   constructor(private pb: PbService) {}
 

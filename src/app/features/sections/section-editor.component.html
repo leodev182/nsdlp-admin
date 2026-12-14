@@ -12,7 +12,18 @@
     <div class="field">
       <label for="s-title">{{ kind() === 'texto' || kind() === 'texto_imagen' ? 'Título' : 'Título de la sección' }}</label>
       <input id="s-title" type="text" [ngModel]="form().title" (ngModelChange)="patch({ title: $event })" />
+      @if (layout()) {
+        <p class="count" [class.count--over]="countWords(form().title) > maxTitleWords">{{ countWords(form().title) }} de {{ maxTitleWords }} palabras</p>
+      }
     </div>
+
+    @if (layout()) {
+      <div class="field">
+        <label for="s-subtitle">Subtítulo <small>(opcional)</small></label>
+        <input id="s-subtitle" type="text" [ngModel]="form().subtitle" (ngModelChange)="patch({ subtitle: $event })" />
+        <p class="count" [class.count--over]="countWords(form().subtitle) > maxSubtitleWords">{{ countWords(form().subtitle) }} de {{ maxSubtitleWords }} palabras</p>
+      </div>
+    }
 
     @if (kind() === 'texto' || kind() === 'texto_imagen') {
       <div class="field">
@@ -88,7 +99,13 @@
     <button type="button" class="add" (click)="addItem()">+ Agregar tarjeta</button>
   }
 
-  @if (kind() === 'fotos') {
+  @if (kind() === 'fotos' || kind() === 'galeria') {
+    @if (layout(); as l) {
+      <div class="photos__head">
+        <h3>Fotos: {{ form().items.length }} de {{ l.max }}</h3>
+        <p>Lleva {{ photoRange(l) }}. Se recortan solas a {{ l.width }} × {{ l.height }}; aquí las ves como quedan en la web.</p>
+      </div>
+    }
     <div class="photos">
       @for (item of form().items; track item.key; let i = $index, first = $first, last = $last) {
         <section class="card card--photo" [attr.aria-label]="'Foto ' + (i + 1)">
@@ -96,8 +113,17 @@
             class="photo"
             [publicId]="item.image"
             [alt]="item.alt"
-            (uploaded)="patchItem(item.key, { image: $event })"
+            [ratio]="ratio(i)"
+            [tag]="layout() ? 'galeria' : ''"
+            [style.--upload-ratio]="layout() ? ratio(i).replace(':', ' / ') : null"
+            (uploadedImage)="patchItem(item.key, photoItem($event))"
           />
+          @if (layout()?.value === 'galeria_mosaico' && first) {
+            <p class="photo__note">Esta es la foto grande.</p>
+          }
+          @if (tooSmall(item, i)) {
+            <p class="photo__note photo__note--warn">Esta foto es chica y puede verse borrosa.</p>
+          }
           <div class="field">
             <label [for]="'a' + item.key">¿Qué se ve en la foto?</label>
             <input [id]="'a' + item.key" type="text" [ngModel]="item.alt" (ngModelChange)="patchItem(item.key, { alt: $event })" />
@@ -110,9 +136,18 @@
         </section>
       }
     </div>
-    <div class="add add--photos">
-      <app-image-upload [multiple]="true" (uploaded)="addItem({ image: $event })" />
-    </div>
+    @if (room()) {
+      <div class="add add--photos">
+        <app-image-upload
+          [multiple]="true"
+          [room]="room()"
+          [tag]="layout() ? 'galeria' : ''"
+          (uploadedImage)="addItem(photoItem($event))"
+        />
+      </div>
+    } @else {
+      <p class="editor__empty">Ya están todas las fotos que caben. Para poner otra, quita o cambia una.</p>
+    }
   }
 
   <div class="savebar">
@@ -134,7 +169,7 @@
 
   <div class="editor__extra">
     <div>
-      <label class="label" for="position">Puesto en la página</label>
+      <label class="label" for="position">{{ layout() ? 'Puesto en la Galería' : 'Puesto en la página' }}</label>
       <select #pos id="position" class="editor__select" [disabled]="saving()" (change)="move(pos)">
         @for (p of positions(); track p) {
           <option [value]="p" [selected]="p === s.order">{{ p }}</option>

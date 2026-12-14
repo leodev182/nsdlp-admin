@@ -2,11 +2,13 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { SectionsService, sectionName, sectionTypeLabel } from '../../core/services/sections.service';
+import { MAX_SUBTITLE_WORDS, MAX_TITLE_WORDS, countWords, galleryLayout, photoRange, photoSize } from '../../core/gallery-types';
+import { UploadedImage } from '../../core/services/media.service';
+import { SectionsService, inGallery, sectionName, sectionTypeLabel } from '../../core/services/sections.service';
 import { UnsavedService } from '../../core/services/unsaved.service';
 import { ImageUploadComponent } from '../../shared/image-upload/image-upload.component';
 import { RichTextComponent } from '../../shared/rich-text/rich-text.component';
-import { SectionForm, SectionItem, kindOf, newItem, problem, toContent, toForm } from './section-content';
+import { SectionForm, SectionItem, galleryProblem, kindOf, newItem, problem, toContent, toForm } from './section-content';
 
 @Component({
   selector: 'app-section-editor',
@@ -20,8 +22,19 @@ export class SectionEditorComponent {
   readonly id = input.required<string>();
 
   readonly section = computed(() => this.sectionsService.sections().find(s => s.id === this.id()) ?? null);
-  readonly positions = computed(() => this.sectionsService.sections().map(s => s.order));
+  readonly positions = computed(() => {
+    const current = this.section();
+    const { gallerySections, homeSections } = this.sectionsService;
+    return (current && inGallery(current) ? gallerySections() : homeSections()).map(s => s.order);
+  });
   readonly kind = computed(() => kindOf(this.section()?.type ?? 'texto'));
+  /** Reglas del tipo de galería; null en las secciones de la portada. */
+  readonly layout = computed(() => galleryLayout(this.section()?.type));
+  readonly room = computed(() => Math.max(0, (this.layout()?.max ?? Infinity) - this.form().items.length));
+  readonly maxTitleWords = MAX_TITLE_WORDS;
+  readonly maxSubtitleWords = MAX_SUBTITLE_WORDS;
+  readonly countWords = countWords;
+  readonly photoRange = photoRange;
   readonly sectionName = sectionName;
   readonly sectionTypeLabel = sectionTypeLabel;
 
@@ -77,6 +90,26 @@ export class SectionEditorComponent {
     this.patch({ items: [...this.form().items, newItem(data)] });
   }
 
+  photoItem(image: UploadedImage): Partial<SectionItem> {
+    return { image: image.publicId, width: image.width, height: image.height };
+  }
+
+  /** Proporción del recorte en la web ("4:3"); '' fuera de la Galería. */
+  ratio(index: number): string {
+    const layout = this.layout();
+    if (!layout) return '';
+    const { width, height } = photoSize(layout, index);
+    return `${width}:${height}`;
+  }
+
+  /** La foto es tan chica que habría que agrandarla mucho para llenar su espacio. */
+  tooSmall(item: SectionItem, index: number): boolean {
+    const layout = this.layout();
+    if (!layout || !item.width || !item.height) return false;
+    const { width, height } = photoSize(layout, index);
+    return Math.max(width / item.width, height / item.height) > 1.5;
+  }
+
   moveItem(index: number, delta: -1 | 1) {
     const items = [...this.form().items];
     [items[index], items[index + delta]] = [items[index + delta], items[index]];
@@ -90,7 +123,9 @@ export class SectionEditorComponent {
   }
 
   async save() {
-    const message = problem(this.form(), this.kind());
+    const section = this.section();
+    if (!section) return;
+    const message = problem(this.form(), this.kind()) || galleryProblem(this.form(), section.type, section.enabled);
     if (message) {
       this.error.set(message);
       return;
@@ -104,6 +139,15 @@ export class SectionEditorComponent {
   }
 
   async toggle(enabled: boolean) {
+    const section = this.section();
+    if (enabled && section && inGallery(section)) {
+      // Se muestra lo que está guardado, no lo que falta guardar.
+      const message = this.dirty() ? 'Guarda los cambios antes de mostrarla en la web.' : galleryProblem(this.form(), section.type, true);
+      if (message) {
+        this.error.set(message);
+        return;
+      }
+    }
     await this.run('No se pudo cambiar. Intenta de nuevo.', () => this.sectionsService.toggle(this.id(), enabled));
   }
 

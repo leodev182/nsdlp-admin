@@ -1,6 +1,7 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ClientResponseError } from 'pocketbase';
+import { GALLERY_TYPES, GalleryLayout, photoRange } from '../../core/gallery-types';
 import {
   SECTION_TYPES,
   SectionType,
@@ -16,7 +17,14 @@ import {
   styleUrl: './section-create.component.scss',
 })
 export class SectionCreateComponent {
-  readonly types = SECTION_TYPES;
+  /** Desde la ruta: crea en la página Galería en vez de la portada. */
+  readonly gallery = input(false);
+  readonly types = computed<readonly { value: SectionType; label: string; hint: string }[]>(() =>
+    this.gallery() ? GALLERY_TYPES : SECTION_TYPES,
+  );
+  private readonly siblings = computed(() =>
+    this.gallery() ? this.sectionsService.gallerySections() : this.sectionsService.homeSections(),
+  );
 
   type = signal<SectionType | null>(null);
   /** Puesto elegido a mano; si no se elige, va al final. */
@@ -24,10 +32,10 @@ export class SectionCreateComponent {
   saving = signal(false);
   error = signal('');
 
-  readonly last = computed(() => this.sectionsService.sections().length + 1);
+  readonly last = computed(() => this.siblings().length + 1);
   readonly position = computed(() => Math.min(this.chosen() ?? this.last(), this.last()));
   readonly positions = computed(() => {
-    const taken = this.sectionsService.sections().map(s => ({
+    const taken = this.siblings().map(s => ({
       value: s.order,
       label: `${s.order} — hoy: ${sectionTypeLabel(s)}`,
     }));
@@ -38,6 +46,12 @@ export class SectionCreateComponent {
     private sectionsService: SectionsService,
     private router: Router,
   ) {}
+
+  /** "3 a 10 fotos de 1600 × 900", solo en Galería. */
+  specs(type: unknown): string {
+    const layout = type as GalleryLayout;
+    return this.gallery() ? `${photoRange(layout)} de ${layout.width} × ${layout.height}` : '';
+  }
 
   choosePosition(value: string) {
     this.chosen.set(Number(value));

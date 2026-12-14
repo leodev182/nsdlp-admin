@@ -1,12 +1,12 @@
-<h2 class="create__title">Nueva sección</h2>
+<h2 class="create__title">{{ gallery() ? 'Nueva sección de la Galería' : 'Nueva sección' }}</h2>
 
 @if (error()) {
   <p class="create__error" role="alert">{{ error() }}</p>
 }
 
 <fieldset class="create__types" [disabled]="saving()">
-  <legend>¿Qué tipo de sección quieres?</legend>
-  @for (t of types; track t.value) {
+  <legend>{{ gallery() ? '¿Cómo quieres mostrar las fotos?' : '¿Qué tipo de sección quieres?' }}</legend>
+  @for (t of types(); track t.value) {
     <label class="type" [class.type--on]="type() === t.value">
       <input
         type="radio"
@@ -47,13 +47,33 @@
               <rect x="53" [attr.y]="y + 18" width="44" height="4" rx="2" />
             }
           }
-          @case ('galeria') {
+          @case ('galeria_cuadrada') {
+            @for (x of [12, 37, 62, 87]; track x) {
+              <rect class="img" [attr.x]="x" y="11" width="22" height="22" />
+              <rect class="img" [attr.x]="x" y="36" width="22" height="22" />
+            }
+          }
+          @case ('galeria_mosaico') {
+            <rect class="img" x="10" y="12" width="50" height="46" />
+            @for (x of [63, 88]; track x) {
+              <rect class="img" [attr.x]="x" y="12" width="22" height="21.5" />
+              <rect class="img" [attr.x]="x" y="36.5" width="22" height="21.5" />
+            }
+          }
+          @case ('galeria_retratos') {
+            @for (x of [9, 35, 61, 87]; track x) {
+              <rect class="img" [attr.x]="x" y="18" width="24" height="34" />
+            }
+          }
+          @case ('galeria')
+          @case ('galeria_cuadricula') {
             @for (x of [10, 45, 80]; track x) {
               <rect class="img" [attr.x]="x" y="8" width="30" height="25" rx="3" />
               <rect class="img" [attr.x]="x" y="38" width="30" height="25" rx="3" />
             }
           }
-          @case ('carrusel') {
+          @case ('carrusel')
+          @case ('galeria_carrusel') {
             <rect class="img" x="24" y="8" width="72" height="44" rx="3" />
             <path class="arrow" d="M15 24l-6 6 6 6M105 24l6 6-6 6" />
             <circle class="dark" cx="52" cy="61" r="2.5" />
@@ -64,12 +84,15 @@
       </svg>
       <span class="type__label">{{ t.label }}</span>
       <span class="type__hint">{{ t.hint }}</span>
+      @if (gallery()) {
+        <span class="type__hint">{{ specs(t) }}</span>
+      }
     </label>
   }
 </fieldset>
 
 <div class="create__position">
-  <label for="position">Puesto en la página</label>
+  <label for="position">{{ gallery() ? 'Puesto en la Galería' : 'Puesto en la página' }}</label>
   <select id="position" [disabled]="saving()" (change)="choosePosition($any($event.target).value)">
     @for (p of positions(); track p.value) {
       <option [value]="p.value" [selected]="p.value === position()">{{ p.label }}</option>

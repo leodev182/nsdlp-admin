@@ -1,3 +1,4 @@
+import { MAX_SUBTITLE_WORDS, MAX_TITLE_WORDS, countWords, galleryLayout } from '../../core/gallery-types';
 import { SectionType } from '../../core/services/sections.service';
 import { toHref } from '../../shared/links';
 
@@ -7,6 +8,9 @@ export interface SectionItem {
   key: number;
   image: string;
   alt: string;
+  /** Medidas de la foto original; solo en Galería (0 si no se conocen). */
+  width: number;
+  height: number;
   title: string;
   text: string;
   button_label: string;
@@ -15,6 +19,8 @@ export interface SectionItem {
 
 export interface SectionForm {
   title: string;
+  /** Solo en Galería. */
+  subtitle: string;
   /** HTML del editor de texto. */
   text: string;
   image: string;
@@ -25,22 +31,26 @@ export interface SectionForm {
   items: SectionItem[];
 }
 
-export type SectionKind = 'texto' | 'texto_imagen' | 'tarjetas' | 'fotos';
+export type SectionKind = 'texto' | 'texto_imagen' | 'tarjetas' | 'fotos' | 'galeria';
 
 export function kindOf(type: SectionType): SectionKind {
   if (type === 'tarjetas_verticales' || type === 'tarjetas_horizontales') return 'tarjetas';
+  if (galleryLayout(type)) return 'galeria';
   if (type === 'galeria' || type === 'carrusel') return 'fotos';
-  return type;
+  return type as SectionKind;
 }
 
 let nextKey = 1;
 const str = (value: unknown): string => (typeof value === 'string' ? value : '');
+const num = (value: unknown): number => (typeof value === 'number' ? value : 0);
 
 export function newItem(data: Record<string, unknown> = {}): SectionItem {
   return {
     key: nextKey++,
     image: str(data['image']),
     alt: str(data['alt']),
+    width: num(data['width']),
+    height: num(data['height']),
     title: str(data['title']),
     text: str(data['text']),
     button_label: str(data['button_label']),
@@ -54,6 +64,7 @@ export function toForm(content: Record<string, unknown> | null | undefined): Sec
   const items = Array.isArray(c['items']) ? c['items'] : [];
   return {
     title: str(c['title']),
+    subtitle: str(c['subtitle']),
     text: str(c['text']),
     image: str(c['image']),
     alt: str(c['alt']),
@@ -86,6 +97,12 @@ export function toContent(form: SectionForm, kind: SectionKind): Record<string, 
       };
     case 'fotos':
       return { title, items: form.items.map(i => ({ image: i.image, alt: i.alt.trim() })) };
+    case 'galeria':
+      return {
+        title,
+        subtitle: form.subtitle.trim(),
+        items: form.items.map(i => ({ image: i.image, alt: i.alt.trim(), width: i.width, height: i.height })),
+      };
   }
 }
 
@@ -107,6 +124,19 @@ export function problem(form: SectionForm, kind: SectionKind): string {
       if (message) return message;
     }
   }
+  return '';
+}
+
+/** Qué falta en una sección de Galería, o ''. Oculta puede quedar a medias; visible, no. */
+export function galleryProblem(form: SectionForm, type: SectionType, visible: boolean): string {
+  const layout = galleryLayout(type);
+  if (!layout) return '';
+  if (countWords(form.title) > MAX_TITLE_WORDS) return `El título puede tener hasta ${MAX_TITLE_WORDS} palabras.`;
+  if (countWords(form.subtitle) > MAX_SUBTITLE_WORDS) return `El subtítulo puede tener hasta ${MAX_SUBTITLE_WORDS} palabras.`;
+  if (!visible) return '';
+  if (!form.title.trim()) return 'Para que se vea en la web le falta el título.';
+  const missing = layout.min - form.items.length;
+  if (missing > 0) return `Para que se vea en la web ${missing === 1 ? 'falta 1 foto' : `faltan ${missing} fotos`}.`;
   return '';
 }
 

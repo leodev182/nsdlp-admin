@@ -180,6 +180,37 @@ $sidebar-w: 260px;
   &--active { background: rgba(255,255,255,0.1); color: #fff; font-weight: 600; }
 }
 
+.sidebar__nav-link--toggle {
+  width: 100%;
+  background: none;
+  border: 0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sidebar__chevron {
+  width: 12px;
+  margin-left: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  transition: transform 0.15s;
+
+  [aria-expanded='true'] > & { transform: rotate(180deg); }
+}
+
+.sidebar__sub {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0 0 0.5rem 1.1rem;
+  padding-left: 0.6rem;
+  border-left: 1px solid rgba(255,255,255,0.15);
+
+  &[hidden] { display: none; }
+}
+
 .sidebar__footer {
   padding: 1rem 1.25rem;
   border-top: 1px solid rgba(255,255,255,0.08);

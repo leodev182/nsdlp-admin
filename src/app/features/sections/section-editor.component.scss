@@ -59,6 +59,17 @@ $line: #cbd5e1;
   gap: 1rem;
 }
 
+.photos__head {
+  margin: 1.5rem 0 1rem;
+
+  h3 { font-size: 1.1rem; color: $navy; }
+  p { color: #64748b; }
+}
+
+.photo__note { font-size: 0.9rem; color: #475569; &--warn { color: #b45309; font-weight: 600; } }
+
+.count { margin-top: 0.3rem; font-size: 0.85rem; color: #64748b; &--over { color: #b91c1c; font-weight: 600; } }
+
 .card--photo {
   margin: 0;
   display: flex;
