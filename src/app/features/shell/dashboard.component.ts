@@ -8,7 +8,7 @@ import { PbService } from '../../core/services/pb.service';
   imports: [RouterModule],
   template: `
     <div class="dashboard">
-      <h2 class="dashboard__title">Bienvenido, {{ pb.currentAdmin?.name || pb.currentAdmin?.email }}</h2>
+      <h2 class="dashboard__title">Hola, {{ pb.currentAdmin?.name || pb.currentAdmin?.email }}</h2>
       <p class="dashboard__hint">En el menú, abre la página que quieres cambiar y elige una sección, o crea una con «+ Nueva sección».</p>
     </div>
   `,

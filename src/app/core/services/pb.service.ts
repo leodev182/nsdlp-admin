@@ -29,6 +29,16 @@ export class PbService {
     await this.pb.collection('admins').authWithPassword(email, password);
   }
 
+  /** La cuenta todavía no tiene nombre: se pide antes de entrar al panel. */
+  needsName(): boolean {
+    return !this.currentAdmin?.name?.trim();
+  }
+
+  async saveName(name: string): Promise<void> {
+    // El SDK actualiza también la sesión guardada.
+    await this.pb.collection('admins').update(this.currentAdmin!.id, { name: name.trim() });
+  }
+
   logout(): void {
     this.pb.authStore.clear();
   }

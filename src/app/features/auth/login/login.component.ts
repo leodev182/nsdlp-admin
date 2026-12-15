@@ -13,13 +13,17 @@ import { PbService } from '../../../core/services/pb.service';
 })
 export class LoginComponent {
   email = '';
+  name = '';
+  /** Ya entró, pero la cuenta no tiene nombre. */
+  askName = signal(false);
   password = '';
   loading = signal(false);
   error = signal('');
 
   constructor(private pb: PbService, private router: Router) {
     if (this.pb.isLoggedIn()) {
-      this.router.navigate(['/admin']);
+      if (this.pb.needsName()) this.askName.set(true);
+      else this.router.navigate(['/admin']);
     }
   }
 
@@ -29,9 +33,24 @@ export class LoginComponent {
     this.error.set('');
     try {
       await this.pb.login(this.email, this.password);
-      this.router.navigate(['/admin']);
+      if (this.pb.needsName()) this.askName.set(true);
+      else this.router.navigate(['/admin']);
     } catch (err: unknown) {
       this.error.set(this.errorMessage(err));
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  async submitName() {
+    if (!this.name.trim()) return;
+    this.loading.set(true);
+    this.error.set('');
+    try {
+      await this.pb.saveName(this.name);
+      this.router.navigate(['/admin']);
+    } catch {
+      this.error.set('No se pudo guardar tu nombre. Revisa tu conexión e intenta de nuevo.');
     } finally {
       this.loading.set(false);
     }

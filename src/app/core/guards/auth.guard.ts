@@ -17,5 +17,11 @@ export const authGuard: CanActivateFn = async () => {
     return false;
   }
 
+  // Sin nombre, primero se pide (en la pantalla de inicio de sesión).
+  if (pb.needsName()) {
+    router.navigate(['/login']);
+    return false;
+  }
+
   return true;
 };
