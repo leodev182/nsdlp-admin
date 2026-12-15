@@ -74,7 +74,7 @@
         </a>
       }
 
-      <!-- Sacramentos: una página con cuatro secciones fijas -->
+      <!-- Sacramentos: una página con sus siete secciones en tres grupos -->
       <button
         type="button"
         class="sidebar__nav-link sidebar__nav-link--toggle"
@@ -87,13 +87,16 @@
         <svg class="sidebar__chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" /></svg>
       </button>
       <div id="menu-sacramentos" class="sidebar__sub" [hidden]="!sacramentsOpen()">
-        @for (sacrament of sacraments; track sacrament.slug) {
-          <a
-            class="sidebar__nav-link"
-            [routerLink]="['/admin/pagina', sacrament.slug]"
-            routerLinkActive="sidebar__nav-link--active"
-            (click)="sidebarOpen.set(false)"
-          >{{ sacrament.label }}</a>
+        @for (group of sacramentGroups; track group.label) {
+          <p class="sidebar__sub-label">{{ group.label }}</p>
+          @for (sacrament of group.items; track sacrament.slug) {
+            <a
+              class="sidebar__nav-link"
+              [routerLink]="['/admin/pagina', sacrament.slug]"
+              routerLinkActive="sidebar__nav-link--active"
+              (click)="sidebarOpen.set(false)"
+            >{{ sacrament.label }}</a>
+          }
         }
       </div>
 

@@ -10,13 +10,33 @@ export const ARTICLES = [
   { slug: 'equipo-pastoral', label: 'Equipo pastoral', icon: '👥' },
 ] as const;
 
-/** Secciones de la página Sacramentos: su nombre es fijo, no se edita. */
-export const SACRAMENTS = [
-  { slug: 'bautismo', label: 'Bautismo' },
-  { slug: 'confirmacion', label: 'Confirmación' },
-  { slug: 'matrimonio', label: 'Matrimonio' },
-  { slug: 'penitencia', label: 'Penitencia' },
-] as const;
+/** Secciones de la página Sacramentos, en sus grupos. Los nombres de los grupos son fijos. */
+export const SACRAMENT_GROUPS = [
+  {
+    label: 'Iniciación cristiana',
+    items: [
+      { slug: 'bautismo', label: 'Bautismo' },
+      { slug: 'confirmacion', label: 'Confirmación' },
+      { slug: 'eucaristia', label: 'Eucaristía' },
+    ],
+  },
+  {
+    label: 'Curación',
+    items: [
+      { slug: 'penitencia', label: 'Penitencia (Confesión)' },
+      { slug: 'uncion-de-los-enfermos', label: 'Unción de los enfermos' },
+    ],
+  },
+  {
+    label: 'Al servicio de la comunión y la misión',
+    items: [
+      { slug: 'orden-sacerdotal', label: 'Orden sacerdotal' },
+      { slug: 'matrimonio', label: 'Matrimonio' },
+    ],
+  },
+];
+
+export const SACRAMENTS = SACRAMENT_GROUPS.flatMap(g => g.items);
 
 // Los mismos límites que el servidor (backend/pb_hooks/lib/article.js).
 export const MAX_PHOTOS = 3;

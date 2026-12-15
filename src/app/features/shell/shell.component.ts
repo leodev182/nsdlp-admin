@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { ClientResponseError } from 'pocketbase';
-import { ARTICLES, SACRAMENTS } from '../../core/services/articles.service';
+import { ARTICLES, SACRAMENTS, SACRAMENT_GROUPS } from '../../core/services/articles.service';
 import { PbService } from '../../core/services/pb.service';
 import { SectionsService, Section, sectionName, sectionTypeLabel } from '../../core/services/sections.service';
 import { UnsavedService } from '../../core/services/unsaved.service';
@@ -23,7 +23,7 @@ export class ShellComponent implements OnInit {
 
   readonly pages;
   readonly articles = ARTICLES;
-  readonly sacraments = SACRAMENTS;
+  readonly sacramentGroups = SACRAMENT_GROUPS;
   readonly sacramentsOpen = signal(false);
 
   readonly navLinks = [

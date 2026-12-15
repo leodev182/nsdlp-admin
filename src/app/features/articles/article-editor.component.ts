@@ -21,8 +21,6 @@ export class ArticleEditorComponent {
   /** Página que se edita, desde la ruta. */
   readonly slug = input.required<string>();
   readonly name = computed(() => [...ARTICLES, ...SACRAMENTS].find(a => a.slug === this.slug())?.label ?? 'Página');
-  /** Los sacramentos llevan siempre su nombre como título. */
-  readonly fixedTitle = computed(() => SACRAMENTS.some(a => a.slug === this.slug()));
   readonly maxPhotos = MAX_PHOTOS;
   readonly maxTitle = MAX_TITLE;
 
