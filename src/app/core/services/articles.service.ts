@@ -10,6 +10,14 @@ export const ARTICLES = [
   { slug: 'equipo-pastoral', label: 'Equipo pastoral', icon: '👥' },
 ] as const;
 
+/** Secciones de la página Sacramentos: su nombre es fijo, no se edita. */
+export const SACRAMENTS = [
+  { slug: 'bautismo', label: 'Bautismo' },
+  { slug: 'confirmacion', label: 'Confirmación' },
+  { slug: 'matrimonio', label: 'Matrimonio' },
+  { slug: 'penitencia', label: 'Penitencia' },
+] as const;
+
 // Los mismos límites que el servidor (backend/pb_hooks/lib/article.js).
 export const MAX_PHOTOS = 3;
 export const MAX_TITLE = 80;

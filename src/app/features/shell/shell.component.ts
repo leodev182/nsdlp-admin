@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { ClientResponseError } from 'pocketbase';
-import { ARTICLES } from '../../core/services/articles.service';
+import { ARTICLES, SACRAMENTS } from '../../core/services/articles.service';
 import { PbService } from '../../core/services/pb.service';
 import { SectionsService, Section, sectionName, sectionTypeLabel } from '../../core/services/sections.service';
 import { UnsavedService } from '../../core/services/unsaved.service';
@@ -23,6 +23,8 @@ export class ShellComponent implements OnInit {
 
   readonly pages;
   readonly articles = ARTICLES;
+  readonly sacraments = SACRAMENTS;
+  readonly sacramentsOpen = signal(false);
 
   readonly navLinks = [
     { label: 'Administradores', icon: '👤', route: '/admin/administradores' },
@@ -45,6 +47,7 @@ export class ShellComponent implements OnInit {
       await this.sectionsService.load();
       // Al entrar directo a algo de la Galería, se abre su menú en vez del de la página principal.
       const url = this.router.url;
+      this.sacramentsOpen.set(SACRAMENTS.some(s => url.endsWith('/pagina/' + s.slug)));
       const inGallery = url.includes('/galeria/') || this.sectionsService.gallerySections().some(s => url.includes(s.id));
       for (const page of this.pages) page.open.set((page.id === 'galeria') === inGallery);
     } finally {

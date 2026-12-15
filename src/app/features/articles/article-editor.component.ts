@@ -1,6 +1,6 @@
 import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ARTICLES, Article, ArticleData, ArticlePhoto, ArticlesService, MAX_PHOTOS, MAX_TITLE } from '../../core/services/articles.service';
+import { ARTICLES, Article, ArticleData, ArticlePhoto, ArticlesService, MAX_PHOTOS, MAX_TITLE, SACRAMENTS } from '../../core/services/articles.service';
 import { UploadedImage } from '../../core/services/media.service';
 import { UnsavedService } from '../../core/services/unsaved.service';
 import { ImageUploadComponent } from '../../shared/image-upload/image-upload.component';
@@ -20,7 +20,9 @@ const EMPTY: ArticleData = { title: '', text: '', photos: [] };
 export class ArticleEditorComponent {
   /** Página que se edita, desde la ruta. */
   readonly slug = input.required<string>();
-  readonly name = computed(() => ARTICLES.find(a => a.slug === this.slug())?.label ?? 'Página');
+  readonly name = computed(() => [...ARTICLES, ...SACRAMENTS].find(a => a.slug === this.slug())?.label ?? 'Página');
+  /** Los sacramentos llevan siempre su nombre como título. */
+  readonly fixedTitle = computed(() => SACRAMENTS.some(a => a.slug === this.slug()));
   readonly maxPhotos = MAX_PHOTOS;
   readonly maxTitle = MAX_TITLE;
 

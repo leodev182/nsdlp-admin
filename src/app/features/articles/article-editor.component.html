@@ -8,10 +8,12 @@
   </div>
 
   <div class="card">
-    <div class="field">
-      <label for="a-title">Título</label>
-      <input id="a-title" type="text" [maxlength]="maxTitle" [ngModel]="form().title" (ngModelChange)="patch({ title: $event })" />
-    </div>
+    @if (!fixedTitle()) {
+      <div class="field">
+        <label for="a-title">Título</label>
+        <input id="a-title" type="text" [maxlength]="maxTitle" [ngModel]="form().title" (ngModelChange)="patch({ title: $event })" />
+      </div>
+    }
     <div class="field">
       <span class="label">Texto <small>Marca una palabra y presiona Negrita o Cursiva. Una línea corta, sola y en negrita, queda como subtítulo.</small></span>
       <app-rich-text [label]="'Texto de ' + name()" [value]="form().text" (changed)="patch({ text: $event })" />
