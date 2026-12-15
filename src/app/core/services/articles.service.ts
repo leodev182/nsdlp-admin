@@ -6,6 +6,8 @@ import { PbService } from './pb.service';
 export const ARTICLES = [
   { slug: 'historia', label: 'Historia', icon: '📖' },
   { slug: 'mision-y-valores', label: 'Misión y valores', icon: '🕊️' },
+  { slug: 'parroco', label: 'Párroco', icon: '⛪' },
+  { slug: 'equipo-pastoral', label: 'Equipo pastoral', icon: '👥' },
 ] as const;
 
 // Los mismos límites que el servidor (backend/pb_hooks/lib/article.js).
