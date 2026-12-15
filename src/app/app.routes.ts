@@ -42,6 +42,12 @@ export const routes: Routes = [
           import('./features/sections/section-editor.component').then(m => m.SectionEditorComponent),
       },
       {
+        path: 'pagina/:slug',
+        canDeactivate: [unsavedGuard],
+        loadComponent: () =>
+          import('./features/articles/article-editor.component').then(m => m.ArticleEditorComponent),
+      },
+      {
         path: 'administradores',
         loadComponent: () =>
           import('./features/administradores/administradores.component').then(m => m.AdministradoresComponent),

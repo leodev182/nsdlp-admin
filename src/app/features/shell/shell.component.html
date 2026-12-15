@@ -61,6 +61,19 @@
         </div>
       }
 
+      <!-- Páginas de texto: se editan directamente -->
+      @for (article of articles; track article.slug) {
+        <a
+          class="sidebar__nav-link"
+          [routerLink]="['/admin/pagina', article.slug]"
+          routerLinkActive="sidebar__nav-link--active"
+          (click)="sidebarOpen.set(false)"
+        >
+          <span>{{ article.icon }}</span>
+          {{ article.label }}
+        </a>
+      }
+
       <div class="sidebar__divider"></div>
 
       <!-- Extra nav links -->

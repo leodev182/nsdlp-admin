@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { ClientResponseError } from 'pocketbase';
+import { ARTICLES } from '../../core/services/articles.service';
 import { PbService } from '../../core/services/pb.service';
 import { SectionsService, Section, sectionName, sectionTypeLabel } from '../../core/services/sections.service';
 import { UnsavedService } from '../../core/services/unsaved.service';
@@ -21,6 +22,7 @@ export class ShellComponent implements OnInit {
   readonly sectionTypeLabel = sectionTypeLabel;
 
   readonly pages;
+  readonly articles = ARTICLES;
 
   readonly navLinks = [
     { label: 'Administradores', icon: '👤', route: '/admin/administradores' },

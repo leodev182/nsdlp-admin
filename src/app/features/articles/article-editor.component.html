@@ -1,0 +1,85 @@
+@if (article(); as a) {
+  <div class="editor__header">
+    <h2 class="editor__title">{{ name() }}</h2>
+    <span class="editor__badge" [class.on]="a.enabled">{{ a.enabled ? 'Se ve en la web' : 'Oculta' }}</span>
+    <button type="button" class="btn" (click)="a.enabled ? hide() : save(true)" [disabled]="saving()">
+      {{ a.enabled ? 'Ocultar' : 'Mostrar en la web' }}
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label for="a-title">Título</label>
+      <input id="a-title" type="text" [maxlength]="maxTitle" [ngModel]="form().title" (ngModelChange)="patch({ title: $event })" />
+    </div>
+    <div class="field">
+      <span class="label">Texto <small>Marca una palabra y presiona Negrita o Cursiva. Una línea corta, sola y en negrita, queda como subtítulo.</small></span>
+      <app-rich-text [label]="'Texto de ' + name()" [value]="form().text" (changed)="patch({ text: $event })" />
+    </div>
+  </div>
+
+  <div class="photos__head">
+    <h3>Fotos: {{ form().photos.length }} de {{ maxPhotos }}</h3>
+    <p>Son opcionales. Se acomodan solas junto al texto, en este orden.</p>
+  </div>
+  <div class="photos">
+    @for (photo of form().photos; track photo.image; let i = $index, first = $first, last = $last) {
+      <section class="card card--photo" [attr.aria-label]="'Foto ' + (i + 1)">
+        <app-image-upload
+          class="photo"
+          [publicId]="photo.image"
+          [alt]="photo.caption"
+          [style.--upload-ratio]="photo.width + ' / ' + photo.height"
+          (uploadedImage)="patchPhoto(i, toPhoto($event))"
+        />
+        <p class="photo__note">{{ photoNote(i) }}</p>
+        <div class="field">
+          <label [for]="'a-caption' + i">Texto debajo de la foto <small>(opcional)</small></label>
+          <input [id]="'a-caption' + i" type="text" placeholder="Qué se ve, quiénes son, de qué año es" [ngModel]="photo.caption" (ngModelChange)="patchPhoto(i, { caption: $event })" />
+        </div>
+        <div class="card__head">
+          <button type="button" class="btn" (click)="movePhoto(i, -1)" [disabled]="first" [attr.aria-label]="'Mover antes la foto ' + (i + 1)">← Antes</button>
+          <button type="button" class="btn" (click)="movePhoto(i, 1)" [disabled]="last" [attr.aria-label]="'Mover después la foto ' + (i + 1)">Después →</button>
+          <button type="button" class="btn btn--danger" (click)="removePhoto(i)">Quitar</button>
+        </div>
+      </section>
+    }
+  </div>
+  @if (room()) {
+    <div class="add add--photos">
+      <app-image-upload [multiple]="true" [room]="room()" (uploadedImage)="addPhoto($event)" />
+    </div>
+  } @else {
+    <p class="editor__empty">Ya están las {{ maxPhotos }} fotos. Para poner otra, quita o cambia una.</p>
+  }
+
+  <div class="savebar">
+    @if (error()) {
+      <p class="editor__error" role="alert">{{ error() }}</p>
+    }
+    @if (a.enabled) {
+      <button type="button" class="editor__save" (click)="save()" [disabled]="saving() || !dirty()">
+        {{ saving() ? 'Un momento…' : 'Guardar cambios' }}
+      </button>
+    } @else {
+      <button type="button" class="editor__save" (click)="save(true)" [disabled]="saving()">
+        {{ saving() ? 'Un momento…' : dirty() ? 'Guardar y mostrar en la web' : 'Mostrar en la web' }}
+      </button>
+      <button type="button" class="editor__save editor__save--quiet" (click)="save()" [disabled]="saving() || !dirty()">
+        Guardar sin mostrar
+      </button>
+    }
+    <span role="status">
+      @if (dirty()) {
+        Tienes cambios sin guardar.
+      } @else if (saved()) {
+        <span class="ok">✓ Guardado.</span>
+        {{ a.enabled ? 'En menos de un minuto se ve en la web.' : 'La página sigue oculta: presiona «Mostrar en la web» cuando esté lista.' }}
+      } @else if (!a.enabled) {
+        Esta página está oculta: en la web dice que la están escribiendo.
+      }
+    </span>
+  </div>
+} @else {
+  <p class="editor__empty">{{ loadFailed() ? 'No se pudo abrir la página. Recarga para intentarlo de nuevo.' : 'Cargando…' }}</p>
+}
